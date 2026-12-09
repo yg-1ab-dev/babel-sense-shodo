@@ -110,7 +110,7 @@ form.addEventListener("submit", async (event) => {
   generateButton.querySelector("span").textContent = "Creating your name…";
   setStatus("Finding the right words and Kanji…");
   try {
-    const response = await fetch("/api/generate", {
+   const response = await fetch("https://babel-sense-shodo-api.yg-ai-company.workers.dev/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, vibe })
