@@ -2,6 +2,8 @@
 // Paste your Stripe Payment Link URL below. Never put API secrets in this file.
 const STRIPE_PAYMENT_LINK_URL =
   "https://buy.stripe.com/test_5kQ5kwgaifcDbgwcOEfUQ00";
+const WORKER_API_BASE =
+  "https://babel-sense-shodo-api.yg-ai-company.workers.dev";
 const STORAGE_KEY = "babelSenseResult";
 const PURCHASE_KEY = "babelSensePurchaseRef";
 
@@ -110,7 +112,7 @@ form.addEventListener("submit", async (event) => {
   generateButton.querySelector("span").textContent = "Creating your name…";
   setStatus("Finding the right words and Kanji…");
   try {
-   const response = await fetch("https://babel-sense-shodo-api.yg-ai-company.workers.dev/api/generate", {
+    const response = await fetch(`${WORKER_API_BASE}/api/generate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, vibe })
@@ -139,7 +141,7 @@ $("#copy-bio").addEventListener("click", async () => {
 
 $("#share-x").addEventListener("click", () => {
   if (!currentResult) return;
-  const text = `My Japanese Kanji name is ${currentResult.kanji_name} (${currentResult.romaji_reading}). ${currentResult.motto_en} — Discover yours with BABEL SENSE.`;
+  const text = `My Japanese Kanji name is ${currentResult.kanji_name} (${currentResult.romaji_reading}).${currentResult.motto_en} — Discover yours with BABEL SENSE.`;
   window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
 });
 
@@ -160,134 +162,4 @@ async function verifyReturnPayment() {
   try {
     const purchaseRef = storageGet(PURCHASE_KEY);
     if (!purchaseRef) throw new Error("This purchase cannot be matched to the browser that started it. Please contact support with your receipt.");
-    const response = await fetch(`/api/verify-session?session_id=${encodeURIComponent(sessionId)}&purchase_ref=${encodeURIComponent(purchaseRef)}`);
-    const data = await response.json();
-    if (!response.ok || data.paid !== true) throw new Error(data.error || "Payment could not be verified.");
-    history.replaceState({}, "", location.pathname + location.hash);
-    $("#result-section").classList.add("hidden");
-    $("#art-section").classList.remove("hidden");
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    drawArtwork("avatar");
-    $("#art-section").scrollIntoView({ behavior: "smooth" });
-    setStatus("");
-  } catch (error) {
-    setStatus(error.message || "Payment verification failed. Please contact support with your Stripe receipt.");
-  }
-}
-
-function seededNoise(seed) {
-  let value = seed >>> 0;
-  return () => {
-    value = (value * 1664525 + 1013904223) >>> 0;
-    return value / 4294967296;
-  };
-}
-
-function drawArtwork(format) {
-  if (!currentResult) return;
-  currentFormat = format;
-  const canvas = $("#art-canvas");
-  const ctx = canvas.getContext("2d");
-  const width = 1080;
-  const height = format === "avatar" ? 1080 : 1920;
-  canvas.width = width;
-  canvas.height = height;
-  ctx.fillStyle = "#FAF8F5";
-  ctx.fillRect(0, 0, width, height);
-
-  // Subtle washi grain: restrained and deterministic for a consistent downloadable image.
-  const random = seededNoise(20261209);
-  for (let i = 0; i < 21000; i++) {
-    const x = random() * width, y = random() * height;
-    const alpha = random() * 0.055;
-    ctx.fillStyle = `rgba(90,82,68,${alpha})`;
-    ctx.fillRect(x, y, 1 + random() * 2, 1);
-  }
-
-  // Soft diluted-ink wash accents.
-  const wash = ctx.createRadialGradient(width * .78, height * .22, 5, width * .78, height * .22, width * .42);
-  wash.addColorStop(0, "rgba(74,107,93,0.10)");
-  wash.addColorStop(1, "rgba(74,107,93,0)");
-  ctx.fillStyle = wash;
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.strokeStyle = "rgba(38,38,38,0.12)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(54, 54, width - 108, height - 108);
-
-  const centerY = format === "avatar" ? height * .48 : height * .44;
-  const chars = [...currentResult.kanji_name];
-  const maxFont = format === "avatar" ? 250 : 270;
-  const fontSize = Math.min(maxFont, 690 / Math.max(chars.length, 1));
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `500 ${fontSize}px "Shippori Mincho", "Noto Serif JP", serif`;
-
-  // A few translucent offset impressions evoke hand-applied sumi ink.
-  chars.forEach((char, index) => {
-    const x = width / 2 + (index - (chars.length - 1) / 2) * (fontSize * 1.05);
-    ctx.fillStyle = "rgba(31,36,33,0.10)";
-    ctx.fillText(char, x + 3, centerY + 4);
-    ctx.fillStyle = "#262626";
-    ctx.fillText(char, x, centerY);
-  });
-
-  ctx.fillStyle = "#6E7370";
-  ctx.font = '500 25px Inter, sans-serif';
-  ctx.letterSpacing = "7px";
-  ctx.fillText(currentResult.romaji_reading.toUpperCase(), width / 2, centerY + (format === "avatar" ? 205 : 240));
-
-  ctx.fillStyle = "#4A6B5D";
-  ctx.font = '500 29px "Shippori Mincho", serif';
-  ctx.fillText(currentResult.motto_ja, width / 2, format === "avatar" ? height * .79 : height * .75);
-
-  // Small tasteful vermilion hanko-inspired seal.
-  const stampX = width * .79, stampY = height * (format === "avatar" ? .79 : .75);
-  ctx.save();
-  ctx.translate(stampX, stampY);
-  ctx.rotate(-0.045);
-  ctx.strokeStyle = "#C45C48";
-  ctx.lineWidth = 7;
-  ctx.strokeRect(-37, -37, 74, 74);
-  ctx.fillStyle = "#C45C48";
-  ctx.font = '600 43px "Shippori Mincho", serif';
-  ctx.fillText("心", 0, 2);
-  ctx.restore();
-
-  ctx.fillStyle = "#8A8C85";
-  ctx.font = '500 16px Inter, sans-serif';
-  ctx.letterSpacing = "5px";
-  ctx.fillText("BABEL SENSE", width / 2, height - 86);
-}
-
-document.querySelectorAll(".format-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".format-button").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    drawArtwork(button.dataset.format);
-  });
-});
-
-$("#download-art").addEventListener("click", () => {
-  const canvas = $("#art-canvas");
-  canvas.toBlob((blob) => {
-    if (!blob) { setStatus("The artwork could not be prepared. Please try again."); return; }
-    const objectUrl = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.download = `babel-sense-${currentFormat}.png`;
-    link.href = objectUrl;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    // iOS Safari may preview the PNG instead of honoring the download attribute.
-    // The opened image can be saved using Share → Save Image.
-    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) window.open(objectUrl, "_blank", "noopener");
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
-  }, "image/png");
-});
-
-(async function init() {
-  const saved = loadSavedResult();
-  if (saved) renderResult(saved);
-  await verifyReturnPayment();
-})();
+    const response = await fetch(`${WORKER_API_BASE}/api/verify-session?session_id=${
