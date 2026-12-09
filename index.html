@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAF8F5">
+  <meta name="description" content="Discover a meaningful Japanese Kanji name, motto, and personal Shodō-inspired artwork.">
+  <title>BABEL SENSE — Your name, in Japanese spirit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#" aria-label="BABEL SENSE home">BABEL <span>SENSE</span></a>
+    <span class="header-note">A name with meaning.</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">YOUR STORY, WRITTEN IN KANJI</p>
+      <h1>A Japanese name<br><em>that feels like you.</em></h1>
+      <p class="hero-copy">Discover a personal Kanji name, its meaning, and a motto inspired by your own story.</p>
+      <div class="ink-line" aria-hidden="true"><span></span></div>
+    </section>
+
+    <section class="creator panel" id="creator">
+      <form id="name-form">
+        <label for="name">Your name <span class="required">Required</span></label>
+        <input id="name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="e.g. Alex Morgan" required>
+        <label for="vibe">Your vibe <span class="optional">Optional</span></label>
+        <input id="vibe" name="vibe" type="text" maxlength="180" placeholder="e.g. calm, ocean, resilient">
+        <button class="button button-primary" id="generate-button" type="submit">
+          <span>Create my Japanese name</span><span aria-hidden="true">↗</span>
+        </button>
+        <p class="microcopy">A thoughtful interpretation, made just for you. Free to create.</p>
+      </form>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="result-section hidden" id="result-section" aria-live="polite">
+      <div class="section-heading">
+        <p class="eyebrow">YOUR PERSONAL KANJI</p>
+        <h2 id="result-name" class="kanji-title">光海</h2>
+        <p class="reading" id="result-reading">Kōkai</p>
+      </div>
+
+      <div class="meaning-card panel">
+        <h3>The meaning within</h3>
+        <div id="meaning-list" class="meaning-list"></div>
+      </div>
+
+      <div class="motto-card">
+        <p class="eyebrow">A MOTTO TO CARRY WITH YOU</p>
+        <p id="motto-ja" class="motto-ja"></p>
+        <p id="motto-en" class="motto-en"></p>
+      </div>
+
+      <div class="bio-card panel">
+        <div class="card-topline">
+          <h3>Your SNS bio</h3>
+          <button class="text-button" id="copy-bio" type="button">Copy bio</button>
+        </div>
+        <p id="bio-text" class="bio-text"></p>
+        <button class="button button-outline" id="share-x" type="button">Share on X ↗</button>
+      </div>
+
+      <div class="unlock-card">
+        <div class="launch-badge">LAUNCH SPECIAL <s>$7.99</s></div>
+        <p class="eyebrow">TAKE YOUR NAME WITH YOU</p>
+        <h2>Turn your Kanji into art.</h2>
+        <p class="unlock-copy">A high-resolution, Shodō-inspired artwork for your phone wallpaper and social avatar.</p>
+        <a class="button button-primary payment-button" id="payment-link" href="#" target="_blank" rel="noopener">
+          Unlock High-Res Kanji Art &amp; Wallpaper — $3.99
+        </a>
+        <p class="microcopy">One-time payment • Instant download</p>
+      </div>
+    </section>
+
+    <section class="art-section hidden" id="art-section">
+      <div class="section-heading">
+        <p class="eyebrow">YOUR PERSONAL ARTWORK</p>
+        <h2>Your name, in ink.</h2>
+        <p class="hero-copy">A quiet piece of Japan-inspired art, created to keep.</p>
+      </div>
+      <div class="art-controls" role="group" aria-label="Artwork format">
+        <button class="format-button active" data-format="avatar" type="button">Square avatar</button>
+        <button class="format-button" data-format="wallpaper" type="button">Phone wallpaper</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="art-canvas" width="1080" height="1080" aria-label="Your Kanji artwork"></canvas>
+      </div>
+      <button class="button button-primary download-button" id="download-art" type="button">Download PNG ↓</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-kanji">書</p>
+    <p>Inspired by the quiet beauty of Japanese calligraphy and sumi ink.</p>
+    <p class="heritage-note">A contemporary creative interpretation. Shodō itself is not represented here as a UNESCO-listed element.</p>
+    <p class="copyright">© <span id="year"></span> BABEL SENSE</p>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
