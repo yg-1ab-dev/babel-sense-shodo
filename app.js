@@ -3,7 +3,7 @@ async function verifyReturnPayment() {
   const sessionId = params.get("session_id");
   const saved = loadSavedResult();
 
-  // 1. 通常の再訪・リロード時（URLに session_id がない場合）
+  // 1. 通常の再訪・リロード時（session_id なし）
   if (!sessionId) {
     if (saved && isResultUnlocked(saved)) {
       currentResult = saved;
@@ -14,9 +14,9 @@ async function verifyReturnPayment() {
     return;
   }
 
-  // 2. Stripe決済後の戻り時（URLに session_id がある場合）
+  // 2. Stripe 決済後の戻り時（session_id あり）
   if (!saved) {
-    setStatus("Your saved name was not found on this device. Please create it again or contact yg.aicompany@proton.me with your Stripe receipt.");
+    setStatus("Payment returned, but no saved name was found in this browser. Please generate your name again or contact yg.aicompany@proton.me with your Stripe receipt.");
     return;
   }
 
@@ -24,14 +24,15 @@ async function verifyReturnPayment() {
   try {
     const purchaseRef = storageGet(PURCHASE_KEY);
     if (!purchaseRef) {
-      throw new Error("This purchase cannot be matched to the browser that started it. Please contact yg.aicompany@proton.me with your receipt.");
+      throw new Error("Missing purchase reference in this browser. Please contact yg.aicompany@proton.me with your receipt.");
     }
-    const response = await fetch(
-      `${WORKER_API_BASE}/api/verify-session?session_id=${encodeURIComponent(sessionId)}&purchase_ref=${encodeURIComponent(purchaseRef)}`
-    );
+
+    const verifyUrl = `${WORKER_API_BASE}/api/verify-session?session_id=${encodeURIComponent(sessionId)}&purchase_ref=${encodeURIComponent(purchaseRef)}`;
+    const response = await fetch(verifyUrl);
     const data = await response.json();
+
     if (!response.ok || data.paid !== true) {
-      throw new Error(data.error || "Payment could not be verified.");
+      throw new Error(data.error || `Verification failed (status ${response.status}).`);
     }
 
     saveUnlockRecord(sessionId, purchaseRef, saved);
