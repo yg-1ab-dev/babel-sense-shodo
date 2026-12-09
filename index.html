@@ -10,6 +10,83 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <style>
+    .legal-trigger {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      opacity: 0.78;
+      margin-top: 0.5rem;
+      padding: 0.25rem 0.5rem;
+    }
+    .legal-trigger:hover {
+      opacity: 1;
+    }
+    .legal-dialog {
+      border: 1px solid rgba(28, 27, 25, 0.14);
+      border-radius: 14px;
+      background: #FAF8F5;
+      color: #1C1B19;
+      max-width: 620px;
+      width: calc(100% - 2rem);
+      padding: 0;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
+    }
+    .legal-dialog::backdrop {
+      background: rgba(28, 27, 25, 0.48);
+      backdrop-filter: blur(2px);
+    }
+    .legal-modal-inner {
+      padding: 1.5rem 1.75rem 1.75rem;
+      text-align: left;
+    }
+    .legal-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(28, 27, 25, 0.1);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .legal-modal-header h2 {
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.25rem;
+      margin: 0;
+      line-height: 1.35;
+    }
+    .legal-close {
+      background: none;
+      border: 1px solid rgba(28, 27, 25, 0.18);
+      border-radius: 8px;
+      color: #1C1B19;
+      font-size: 0.9rem;
+      padding: 0.25rem 0.65rem;
+      cursor: pointer;
+    }
+    .legal-list {
+      display: grid;
+      gap: 0.75rem;
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .legal-list dt {
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.72;
+    }
+    .legal-list dd {
+      margin: 0.15rem 0 0;
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -100,7 +177,73 @@
     <p>Inspired by the quiet beauty of Japanese calligraphy and sumi ink.</p>
     <p class="heritage-note">A contemporary creative interpretation. Shodō itself is not represented here as a UNESCO-listed element.</p>
     <p class="copyright">© <span id="year"></span> BABEL SENSE</p>
+    <button class="legal-trigger" id="open-legal" type="button">Legal Notice (Specified Commercial Transactions Act)</button>
   </footer>
+
+  <dialog class="legal-dialog" id="legal-dialog" aria-labelledby="legal-title">
+    <div class="legal-modal-inner">
+      <div class="legal-modal-header">
+        <h2 id="legal-title">Legal Notice (Specified Commercial Transactions Act)</h2>
+        <button class="legal-close" id="close-legal" type="button" aria-label="Close legal notice">Close</button>
+      </div>
+      <dl class="legal-list">
+        <div>
+          <dt>Seller / Merchant</dt>
+          <dd>BABEL SENSE / YG AI COMPANY</dd>
+        </div>
+        <div>
+          <dt>Person in Charge of Operations</dt>
+          <dd>Yasu</dd>
+        </div>
+        <div>
+          <dt>Address</dt>
+          <dd>Disclosed without delay upon request via email.</dd>
+        </div>
+        <div>
+          <dt>Phone Number</dt>
+          <dd>Disclosed without delay upon request via email.</dd>
+        </div>
+        <div>
+          <dt>Contact Email</dt>
+          <dd>yg.aicompany@proton.me</dd>
+        </div>
+        <div>
+          <dt>Price</dt>
+          <dd>$3.99 USD per digital calligraphy artwork generation and download.</dd>
+        </div>
+        <div>
+          <dt>Additional Fees</dt>
+          <dd>Internet connection fees, mobile data charges, and any card issuer or currency conversion fees are borne by the customer.</dd>
+        </div>
+        <div>
+          <dt>Payment Method &amp; Timing</dt>
+          <dd>Credit/debit card payments processed securely via Stripe. Payment is confirmed immediately upon checkout completion.</dd>
+        </div>
+        <div>
+          <dt>Delivery Timing</dt>
+          <dd>Digital artwork becomes available for viewing and PNG download immediately on the page after payment confirmation.</dd>
+        </div>
+        <div>
+          <dt>Returns, Cancellations &amp; Refunds</dt>
+          <dd>Due to the nature of digital content and custom-generated artwork, completed purchases are non-refundable and non-cancellable. If a technical error prevents delivery of your artwork, please contact us by email.</dd>
+        </div>
+      </dl>
+    </div>
+  </dialog>
+
   <script src="app.js" defer></script>
+  <script>
+    (function () {
+      const dialog = document.getElementById("legal-dialog");
+      const openBtn = document.getElementById("open-legal");
+      const closeBtn = document.getElementById("close-legal");
+      if (!dialog || !openBtn || !closeBtn) return;
+      openBtn.addEventListener("click", () => dialog.showModal());
+      closeBtn.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+    })();
+  </script>
 </body>
 </html>
