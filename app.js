@@ -6,6 +6,7 @@ const WORKER_API_BASE =
   "https://babel-sense-shodo-api.yg-ai-company.workers.dev";
 const STORAGE_KEY = "babelSenseResult";
 const PURCHASE_KEY = "babelSensePurchaseRef";
+const UNLOCK_KEY = "babelSenseUnlockedSession";
 
 const $ = (selector) => document.querySelector(selector);
 const form = $("#name-form");
@@ -74,6 +75,35 @@ function loadSavedResult() {
     const parsed = JSON.parse(raw);
     return parsed && parsed.kanji_name && parsed.meanings ? parsed : null;
   } catch { return null; }
+}
+
+function saveUnlockedSession(sessionId, purchaseRef) {
+  storageSet(UNLOCK_KEY, JSON.stringify({
+    sessionId,
+    purchaseRef,
+    unlockedAt: Date.now()
+  }));
+}
+
+function loadUnlockedSession() {
+  try {
+    const raw = storageGet(UNLOCK_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.sessionId ? parsed : null;
+  } catch { return null; }
+}
+
+async function openArtStudio(result, { scroll = false } = {}) {
+  currentResult = result;
+  $("#result-section")?.classList.add("hidden");
+  $("#art-section")?.classList.remove("hidden");
+  ensureStyleControls();
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  drawArtwork(currentFormat, currentStyle);
+  if (scroll) {
+    $("#art-section")?.scrollIntoView({ behavior: "smooth" });
+  }
 }
 
 function renderResult(result) {
@@ -183,33 +213,37 @@ function ensureStyleControls() {
 // Stripe Payment Link should redirect to: https://YOUR_DOMAIN/?session_id={CHECKOUT_SESSION_ID}
 // The Worker verifies the Checkout Session with Stripe before artwork is unlocked.
 // Do not trust a bare ?unlocked=true query parameter.
-async function verifyReturnPayment() {
+async function verifyReturnPayment(savedResult) {
   const params = new URLSearchParams(location.search);
   const sessionId = params.get("session_id");
-  // A bare ?unlocked=true is never proof of payment.
-  if (!sessionId) return;
-  const saved = loadSavedResult();
-  if (!saved) {
+  if (!sessionId) return false;
+
+  if (!savedResult) {
     setStatus("Your saved name was not found on this device. Please create it again after confirming your payment.");
-    return;
+    return false;
   }
+
   setStatus("Confirming your payment securely…");
   try {
     const purchaseRef = storageGet(PURCHASE_KEY);
-    if (!purchaseRef) throw new Error("This purchase cannot be matched to the browser that started it. Please contact support with your receipt.");
-    const response = await fetch(`${WORKER_API_BASE}/api/verify-session?session_id=${encodeURIComponent(sessionId)}&purchase_ref=${encodeURIComponent(purchaseRef)}`);
+    if (!purchaseRef) {
+      throw new Error("This purchase cannot be matched to the browser that started it. Please contact support with your receipt.");
+    }
+    const response = await fetch(
+      `${WORKER_API_BASE}/api/verify-session?session_id=${encodeURIComponent(sessionId)}&purchase_ref=${encodeURIComponent(purchaseRef)}`
+    );
     const data = await response.json();
-    if (!response.ok || data.paid !== true) throw new Error(data.error || "Payment could not be verified.");
+    if (!response.ok || data.paid !== true) {
+      throw new Error(data.error || "Payment could not be verified.");
+    }
+    saveUnlockedSession(sessionId, purchaseRef);
     history.replaceState({}, "", location.pathname + location.hash);
-    $("#result-section").classList.add("hidden");
-    $("#art-section").classList.remove("hidden");
-    ensureStyleControls();
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    drawArtwork("avatar", "washi");
-    $("#art-section").scrollIntoView({ behavior: "smooth" });
+    await openArtStudio(savedResult, { scroll: true });
     setStatus("");
+    return true;
   } catch (error) {
     setStatus(error.message || "Payment verification failed. Please contact support with your Stripe receipt.");
+    return false;
   }
 }
 
@@ -267,7 +301,6 @@ function drawArtwork(format = currentFormat, style = currentStyle) {
   ctx.fillStyle = palette.bg;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle grain: restrained and deterministic for a consistent downloadable image.
   const random = seededNoise(style === "dark" ? 20261210 : 20261209);
   for (let i = 0; i < 21000; i++) {
     const x = random() * width, y = random() * height;
@@ -278,7 +311,6 @@ function drawArtwork(format = currentFormat, style = currentStyle) {
   }
   ctx.globalAlpha = 1;
 
-  // Soft ink wash accent.
   const wash = ctx.createRadialGradient(width * .78, height * .22, 5, width * .78, height * .22, width * .42);
   wash.addColorStop(0, palette.wash);
   wash.addColorStop(1, "rgba(74,107,93,0)");
@@ -297,7 +329,6 @@ function drawArtwork(format = currentFormat, style = currentStyle) {
   ctx.textBaseline = "middle";
   ctx.font = `500 ${fontSize}px "Shippori Mincho", "Noto Serif JP", serif`;
 
-  // A few translucent offset impressions evoke hand-applied sumi ink.
   chars.forEach((char, index) => {
     const x = width / 2 + (index - (chars.length - 1) / 2) * (fontSize * 1.05);
     ctx.fillStyle = palette.ghostInk;
@@ -315,7 +346,6 @@ function drawArtwork(format = currentFormat, style = currentStyle) {
   ctx.font = '500 29px "Shippori Mincho", serif';
   ctx.fillText(currentResult.motto_ja, width / 2, format === "avatar" ? height * .79 : height * .75);
 
-  // Small tasteful vermilion hanko-inspired seal.
   const stampX = width * .79, stampY = height * (format === "avatar" ? .79 : .75);
   ctx.save();
   ctx.translate(stampX, stampY);
@@ -362,8 +392,6 @@ $("#download-art").addEventListener("click", () => {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    // iOS Safari may preview the PNG instead of honoring the download attribute.
-    // The opened image can be saved using Share → Save Image.
     if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) window.open(objectUrl, "_blank", "noopener");
     setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
   }, "image/png");
@@ -372,6 +400,17 @@ $("#download-art").addEventListener("click", () => {
 (async function init() {
   ensureStyleControls();
   const saved = loadSavedResult();
-  if (saved) renderResult(saved);
-  await verifyReturnPayment();
+  const unlocked = loadUnlockedSession();
+  const currentRef = storageGet(PURCHASE_KEY);
+
+  if (saved) {
+    currentResult = saved;
+    if (unlocked && (!currentRef || !unlocked.purchaseRef || unlocked.purchaseRef === currentRef)) {
+      await openArtStudio(saved, { scroll: false });
+    } else {
+      renderResult(saved);
+    }
+  }
+
+  await verifyReturnPayment(saved);
 })();
