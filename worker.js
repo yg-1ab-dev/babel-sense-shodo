@@ -1,9 +1,3 @@
-// Cloudflare Worker — API endpoints for BABEL SENSE SHODO.
-// Required Worker secrets:
-//   GEMINI_API_KEY
-//   STRIPE_SECRET_KEY
-//   STRIPE_PAYMENT_LINK_ID
-
 const GEMINI_MODEL = "gemini-2.5-flash";
 const ALLOWED_ORIGIN = "https://yg-1ab-dev.github.io";
 const WINDOW_MS = 60_000;
@@ -125,22 +119,44 @@ Return ONLY valid JSON with exactly this schema:
         generationConfig: { temperature: 0.8, responseMimeType: "application/json" }
       })
     });
-  } catch {
-    return json(request, { error: "The name service is temporarily unavailable." }, 502);
+  } catch (err) {
+    return json(request, { error: `Fetch failed: ${err?.message || "unknown"}` }, 502);
   }
+
   if (!upstream.ok) {
-    return json(request, { error: "The name service could not complete your request. Please try again." }, 502);
+    const errText = await upstream.text().catch(() => "");
+    return json(request, { error: `Gemini HTTP ${upstream.status}: ${errText.slice(0, 240)}` }, 502);
   }
+
+  let rawJson;
   try {
-    const modelText = extractText(await upstream.json());
-    const result = parseModelJson(modelText);
-    if (!validateResult(result)) throw new Error("Invalid model response");
-    return json(request, result);
+    rawJson = await upstream.json();
   } catch {
-    return json(request, { error: "We couldn't prepare a reliable result. Please try again." }, 502);
+    return json(request, { error: "Gemini response was not valid JSON." }, 502);
+  }
+
+  try {
+    const modelText = extractText(rawJson);
+    const result = parseModelJson(modelText);
+    if (!validateResult(result)) {
+      return json(request, { error: `Validation failed: ${JSON.stringify(result).slice(0, 200)}` }, 502);
+    }
+    return json(request, result);
+  } catch (err) {
+    return json(request, { error: `Parse/format error: ${err?.message || "unknown"}` }, 502);
   }
 }
 
-async function verifyStripeSession(request, env) {
-  if (rateLimited(clientIp(request))) return json(request, { error: "Too many verification attempts. Please wait a minute and try again." }, 429);
-  if (!env.STRIPE_SECRET_KEY || !env.STRIPE
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders(request)
+      });
+    }
+    const url = new URL(request.url);
+    if (url.pathname === "/api/generate" && request.method === "POST") return generate(request, env);
+    return json(request, { error: "Not found." }, 404);
+  }
+};
