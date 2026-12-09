@@ -1,8 +1,39 @@
 const GEMINI_MODEL = "gemini-2.5-flash";
 const ALLOWED_ORIGIN = "https://yg-1ab-dev.github.io";
+
+// 短時間連打制限（1分あたり最大3回）
 const WINDOW_MS = 60_000;
-const MAX_REQUESTS_PER_WINDOW = 8;
-const rateBuckets = new Map();
+const MAX_REQUESTS_PER_WINDOW = 3;
+
+// 同一IPあたりの日次上限（1日最大15回）
+const MAX_REQUESTS_PER_IP_PER_DAY = 15;
+
+// サイト全体の1日あたり上限（月1,000円ラインを意識したペース配分：1日最大120回）
+const MAX_TOTAL_REQUESTS_PER_DAY = 120;
+
+// リクエストボディの最大バイト数（16KB）
+const MAX_BODY_BYTES = 16 * 1024;
+
+// 出力トークンの上限
+const MAX_OUTPUT_TOKENS = 1200;
+
+const minuteBuckets = new Map();
+let dayKey = currentDayKey();
+let totalDayCount = 0;
+let ipDayBuckets = new Map();
+
+function currentDayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function rollDayIfNeeded() {
+  const today = currentDayKey();
+  if (today !== dayKey) {
+    dayKey = today;
+    totalDayCount = 0;
+    ipDayBuckets = new Map();
+  }
+}
 
 function corsHeaders(request) {
   const origin = request.headers.get("Origin") || "";
@@ -31,20 +62,41 @@ function clientIp(request) {
   return request.headers.get("CF-Connecting-IP") || "unknown";
 }
 
-function rateLimited(ip) {
+function checkLimits(ip) {
+  rollDayIfNeeded();
   const now = Date.now();
-  const bucket = rateBuckets.get(ip);
-  if (!bucket || now - bucket.start >= WINDOW_MS) {
-    rateBuckets.set(ip, { start: now, count: 1 });
-    if (rateBuckets.size > 5000) {
-      for (const [key, value] of rateBuckets) {
-        if (now - value.start >= WINDOW_MS) rateBuckets.delete(key);
+
+  // 1. 全体の1日上限チェック
+  if (totalDayCount >= MAX_TOTAL_REQUESTS_PER_DAY) {
+    return { allowed: false, message: "Daily generation limit reached. Please try again tomorrow." };
+  }
+
+  // 2. 分単位の連打チェック
+  const minBucket = minuteBuckets.get(ip);
+  if (!minBucket || now - minBucket.start >= WINDOW_MS) {
+    minuteBuckets.set(ip, { start: now, count: 1 });
+    if (minuteBuckets.size > 5000) {
+      for (const [key, value] of minuteBuckets) {
+        if (now - value.start >= WINDOW_MS) minuteBuckets.delete(key);
       }
     }
-    return false;
+  } else {
+    minBucket.count += 1;
+    if (minBucket.count > MAX_REQUESTS_PER_WINDOW) {
+      return { allowed: false, message: "Too many requests. Please wait a minute and try again." };
+    }
   }
-  bucket.count += 1;
-  return bucket.count > MAX_REQUESTS_PER_WINDOW;
+
+  // 3. 同一IPの1日上限チェック
+  const currentIpDay = ipDayBuckets.get(ip) || 0;
+  if (currentIpDay >= MAX_REQUESTS_PER_IP_PER_DAY) {
+    return { allowed: false, message: "Daily limit reached for this connection. Please try again tomorrow." };
+  }
+
+  // すべて通過したらカウントを加算
+  totalDayCount += 1;
+  ipDayBuckets.set(ip, currentIpDay + 1);
+  return { allowed: true };
 }
 
 function cleanText(value, max) {
@@ -75,16 +127,47 @@ function validateResult(value) {
 }
 
 async function generate(request, env) {
+  const contentLength = Number(request.headers.get("Content-Length") || "0");
+  if (contentLength > MAX_BODY_BYTES) {
+    return json(request, { error: "Request body too large." }, 413);
+  }
+
   const ip = clientIp(request);
-  if (rateLimited(ip)) return json(request, { error: "Too many requests. Please wait a minute and try again." }, 429);
-  if (!env.GEMINI_API_KEY) return json(request, { error: "The name service is not configured yet." }, 503);
+  const limitCheck = checkLimits(ip);
+  if (!limitCheck.allowed) {
+    return json(request, { error: limitCheck.message }, 429);
+  }
+
+  if (!env.GEMINI_API_KEY) {
+    return json(request, { error: "The name service is not configured yet." }, 503);
+  }
+
+  let rawText;
+  try {
+    rawText = await request.text();
+  } catch {
+    return json(request, { error: "Invalid request." }, 400);
+  }
+  if (new TextEncoder().encode(rawText).byteLength > MAX_BODY_BYTES) {
+    return json(request, { error: "Request body too large." }, 413);
+  }
 
   let body;
-  try { body = await request.json(); } catch { return json(request, { error: "Invalid request." }, 400); }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return json(request, { error: "Invalid request." }, 400);
+  try {
+    body = JSON.parse(rawText);
+  } catch {
+    return json(request, { error: "Invalid request." }, 400);
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json(request, { error: "Invalid request." }, 400);
+  }
+
   const name = cleanText(body.name, 80);
   const vibe = cleanText(body.vibe, 180);
-  if (!name) return json(request, { error: "Please enter your name." }, 400);
+  if (!name) {
+    return json(request, { error: "Please enter your name." }, 400);
+  }
 
   const prompt = `You are a culturally careful Japanese naming and copywriting assistant for BABEL SENSE.
 Create a meaningful, aesthetically pleasing Japanese Kanji name inspired by the user's name and optional vibe.
@@ -116,7 +199,11 @@ Return ONLY valid JSON with exactly this schema:
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.8, responseMimeType: "application/json" }
+        generationConfig: {
+          temperature: 0.8,
+          maxOutputTokens: MAX_OUTPUT_TOKENS,
+          responseMimeType: "application/json"
+        }
       })
     });
   } catch (err) {
@@ -156,7 +243,9 @@ export default {
       });
     }
     const url = new URL(request.url);
-    if (url.pathname === "/api/generate" && request.method === "POST") return generate(request, env);
+    if (url.pathname === "/api/generate" && request.method === "POST") {
+      return generate(request, env);
+    }
     return json(request, { error: "Not found." }, 404);
   }
 };
