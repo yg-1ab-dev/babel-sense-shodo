@@ -13,6 +13,7 @@ const generateButton = $("#generate-button");
 const statusEl = $("#status");
 let currentResult = null;
 let currentFormat = "avatar";
+let currentStyle = "washi";
 
 $("#year").textContent = new Date().getFullYear();
 const paymentLink = $("#payment-link");
@@ -145,6 +146,40 @@ $("#share-x").addEventListener("click", () => {
   window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
 });
 
+function ensureStyleControls() {
+  const artSection = $("#art-section");
+  const formatControls = artSection?.querySelector(".art-controls");
+  if (!artSection || !formatControls || $("#style-controls")) return;
+
+  const styleWrap = document.createElement("div");
+  styleWrap.id = "style-controls";
+  styleWrap.className = "art-controls";
+  styleWrap.setAttribute("role", "group");
+  styleWrap.setAttribute("aria-label", "Artwork style");
+  styleWrap.style.marginTop = "0.5rem";
+
+  const styles = [
+    { id: "washi", label: "Washi" },
+    { id: "dark", label: "Dark Ink" }
+  ];
+
+  styles.forEach((item) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = item.id === currentStyle ? "format-button active" : "format-button";
+    btn.dataset.style = item.id;
+    btn.textContent = item.label;
+    btn.addEventListener("click", () => {
+      styleWrap.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      drawArtwork(currentFormat, item.id);
+    });
+    styleWrap.append(btn);
+  });
+
+  formatControls.insertAdjacentElement("afterend", styleWrap);
+}
+
 // Stripe Payment Link should redirect to: https://YOUR_DOMAIN/?session_id={CHECKOUT_SESSION_ID}
 // The Worker verifies the Checkout Session with Stripe before artwork is unlocked.
 // Do not trust a bare ?unlocked=true query parameter.
@@ -168,8 +203,9 @@ async function verifyReturnPayment() {
     history.replaceState({}, "", location.pathname + location.hash);
     $("#result-section").classList.add("hidden");
     $("#art-section").classList.remove("hidden");
+    ensureStyleControls();
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    drawArtwork("avatar");
+    drawArtwork("avatar", "washi");
     $("#art-section").scrollIntoView({ behavior: "smooth" });
     setStatus("");
   } catch (error) {
@@ -185,35 +221,71 @@ function seededNoise(seed) {
   };
 }
 
-function drawArtwork(format) {
+function getPalette(style) {
+  if (style === "dark") {
+    return {
+      bg: "#151716",
+      grain: "rgba(235,230,220,0.04)",
+      wash: "rgba(116,158,138,0.14)",
+      border: "rgba(244,241,234,0.16)",
+      ghostInk: "rgba(244,241,234,0.11)",
+      mainInk: "#F4F1EA",
+      reading: "#B6BEB9",
+      motto: "#9EC2B0",
+      sealStroke: "#E06D56",
+      sealFill: "#E06D56",
+      footer: "#9BA09D"
+    };
+  }
+  return {
+    bg: "#FAF8F5",
+    grain: "rgba(90,82,68,0.055)",
+    wash: "rgba(74,107,93,0.10)",
+    border: "rgba(38,38,38,0.12)",
+    ghostInk: "rgba(31,36,33,0.10)",
+    mainInk: "#262626",
+    reading: "#6E7370",
+    motto: "#4A6B5D",
+    sealStroke: "#C45C48",
+    sealFill: "#C45C48",
+    footer: "#8A8C85"
+  };
+}
+
+function drawArtwork(format = currentFormat, style = currentStyle) {
   if (!currentResult) return;
   currentFormat = format;
+  currentStyle = style;
+  const palette = getPalette(style);
+
   const canvas = $("#art-canvas");
   const ctx = canvas.getContext("2d");
   const width = 1080;
   const height = format === "avatar" ? 1080 : 1920;
   canvas.width = width;
   canvas.height = height;
-  ctx.fillStyle = "#FAF8F5";
+  ctx.fillStyle = palette.bg;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle washi grain: restrained and deterministic for a consistent downloadable image.
-  const random = seededNoise(20261209);
+  // Subtle grain: restrained and deterministic for a consistent downloadable image.
+  const random = seededNoise(style === "dark" ? 20261210 : 20261209);
   for (let i = 0; i < 21000; i++) {
     const x = random() * width, y = random() * height;
-    const alpha = random() * 0.055;
-    ctx.fillStyle = `rgba(90,82,68,${alpha})`;
+    const alpha = random() * 0.85;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = palette.grain;
     ctx.fillRect(x, y, 1 + random() * 2, 1);
   }
+  ctx.globalAlpha = 1;
 
-  // Soft diluted-ink wash accents.
+  // Soft ink wash accent.
   const wash = ctx.createRadialGradient(width * .78, height * .22, 5, width * .78, height * .22, width * .42);
-  wash.addColorStop(0, "rgba(74,107,93,0.10)");
+  wash.addColorStop(0, palette.wash);
   wash.addColorStop(1, "rgba(74,107,93,0)");
   ctx.fillStyle = wash;
   ctx.fillRect(0, 0, width, height);
 
-  ctx.strokeStyle = "rgba(38,38,38,0.12)";
+  ctx.strokeStyle = palette.border;
   ctx.lineWidth = 2;
   ctx.strokeRect(54, 54, width - 108, height - 108);
 
@@ -228,18 +300,18 @@ function drawArtwork(format) {
   // A few translucent offset impressions evoke hand-applied sumi ink.
   chars.forEach((char, index) => {
     const x = width / 2 + (index - (chars.length - 1) / 2) * (fontSize * 1.05);
-    ctx.fillStyle = "rgba(31,36,33,0.10)";
+    ctx.fillStyle = palette.ghostInk;
     ctx.fillText(char, x + 3, centerY + 4);
-    ctx.fillStyle = "#262626";
+    ctx.fillStyle = palette.mainInk;
     ctx.fillText(char, x, centerY);
   });
 
-  ctx.fillStyle = "#6E7370";
+  ctx.fillStyle = palette.reading;
   ctx.font = '500 25px Inter, sans-serif';
   ctx.letterSpacing = "7px";
   ctx.fillText(currentResult.romaji_reading.toUpperCase(), width / 2, centerY + (format === "avatar" ? 205 : 240));
 
-  ctx.fillStyle = "#4A6B5D";
+  ctx.fillStyle = palette.motto;
   ctx.font = '500 29px "Shippori Mincho", serif';
   ctx.fillText(currentResult.motto_ja, width / 2, format === "avatar" ? height * .79 : height * .75);
 
@@ -248,25 +320,34 @@ function drawArtwork(format) {
   ctx.save();
   ctx.translate(stampX, stampY);
   ctx.rotate(-0.045);
-  ctx.strokeStyle = "#C45C48";
+  ctx.strokeStyle = palette.sealStroke;
   ctx.lineWidth = 7;
   ctx.strokeRect(-37, -37, 74, 74);
-  ctx.fillStyle = "#C45C48";
+  ctx.fillStyle = palette.sealFill;
   ctx.font = '600 43px "Shippori Mincho", serif';
   ctx.fillText("心", 0, 2);
   ctx.restore();
 
-  ctx.fillStyle = "#8A8C85";
+  ctx.fillStyle = palette.footer;
   ctx.font = '500 16px Inter, sans-serif';
   ctx.letterSpacing = "5px";
   ctx.fillText("BABEL SENSE", width / 2, height - 86);
+}
+
+function buildDownloadFilename() {
+  const rawKanji = (currentResult?.kanji_name || "kanji")
+    .trim()
+    .replace(/[\\/:*?"<>|]/g, "")
+    .replace(/\s+/g, "-");
+  const safeKanji = rawKanji || "kanji";
+  return `babel-sense-${safeKanji}-${currentFormat}-${currentStyle}.png`;
 }
 
 document.querySelectorAll(".format-button").forEach((button) => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".format-button").forEach((item) => item.classList.remove("active"));
     button.classList.add("active");
-    drawArtwork(button.dataset.format);
+    drawArtwork(button.dataset.format, currentStyle);
   });
 });
 
@@ -276,7 +357,7 @@ $("#download-art").addEventListener("click", () => {
     if (!blob) { setStatus("The artwork could not be prepared. Please try again."); return; }
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.download = `babel-sense-${currentFormat}.png`;
+    link.download = buildDownloadFilename();
     link.href = objectUrl;
     document.body.appendChild(link);
     link.click();
@@ -289,6 +370,7 @@ $("#download-art").addEventListener("click", () => {
 });
 
 (async function init() {
+  ensureStyleControls();
   const saved = loadSavedResult();
   if (saved) renderResult(saved);
   await verifyReturnPayment();
