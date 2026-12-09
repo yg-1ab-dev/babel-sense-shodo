@@ -6,6 +6,7 @@ const WORKER_API_BASE =
   "https://babel-sense-shodo-api.yg-ai-company.workers.dev";
 const STORAGE_KEY = "babelSenseResult";
 const PURCHASE_KEY = "babelSensePurchaseRef";
+const UNLOCK_KEY = "babelSenseUnlocked";
 
 const $ = (selector) => document.querySelector(selector);
 const form = $("#name-form");
@@ -48,6 +49,66 @@ function getPurchaseRef() {
   }
   return ref;
 }
+
+function saveUnlockRecord(sessionId, purchaseRef, result) {
+  if (!result || !result.kanji_name) return false;
+  const payload = {
+    unlocked: true,
+    sessionId: sessionId || "",
+    purchaseRef: purchaseRef || "",
+    kanji_name: result.kanji_name,
+    romaji_reading: result.romaji_reading || "",
+    unlockedAt: new Date().toISOString()
+  };
+  return storageSet(UNLOCK_KEY, JSON.stringify(payload));
+}
+
+function loadUnlockRecord() {
+  try {
+    const raw = storageGet(UNLOCK_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.unlocked === true && parsed.kanji_name ? parsed : null;
+  } catch { return null; }
+}
+
+function isResultUnlocked(result) {
+  if (!result || !result.kanji_name) return false;
+  const unlock = loadUnlockRecord();
+  if (!unlock) return false;
+  const currentRef = storageGet(PURCHASE_KEY) || "";
+  const refMatches = !unlock.purchaseRef || !currentRef || unlock.purchaseRef === currentRef;
+  return refMatches && unlock.kanji_name === result.kanji_name;
+}
+
+function ensureReopenArtButton() {
+  const unlockCard = $(".unlock-card");
+  if (!unlockCard || $("#reopen-art-button")) return;
+
+  const btn = document.createElement("button");
+  btn.id = "reopen-art-button";
+  btn.type = "button";
+  btn.className = "button button-outline hidden";
+  btn.style.marginTop = "0.75rem";
+  btn.textContent = "Open your unlocked artwork";
+  btn.addEventListener("click", async () => {
+    if (!currentResult || !isResultUnlocked(currentResult)) return;
+    await openArtStudio({ scroll: true });
+  });
+  paymentLink.insertAdjacentElement("afterend", btn);
+}
+
+function syncUnlockUi(result) {
+  ensureReopenArtButton();
+  const reopenBtn = $("#reopen-art-button");
+  if (!reopenBtn) return;
+  if (isResultUnlocked(result)) {
+    reopenBtn.classList.remove("hidden");
+  } else {
+    reopenBtn.classList.add("hidden");
+  }
+}
+
 function saveResult(result) {
   currentResult = result;
   const persisted = storageSet(STORAGE_KEY, JSON.stringify(result));
@@ -64,6 +125,7 @@ function saveResult(result) {
     paymentLink.style.opacity = "0.55";
     paymentLink.style.pointerEvents = "none";
   }
+  syncUnlockUi(result);
   return persisted;
 }
 
@@ -100,6 +162,7 @@ function renderResult(result) {
   $("#motto-ja").textContent = result.motto_ja;
   $("#motto-en").textContent = result.motto_en;
   $("#bio-text").textContent = result.sns_bio;
+  syncUnlockUi(result);
   $("#result-section").classList.remove("hidden");
   $("#result-section").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -180,6 +243,17 @@ function ensureStyleControls() {
   formatControls.insertAdjacentElement("afterend", styleWrap);
 }
 
+async function openArtStudio({ scroll = true } = {}) {
+  ensureStyleControls();
+  $("#result-section").classList.add("hidden");
+  $("#art-section").classList.remove("hidden");
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  drawArtwork(currentFormat, currentStyle);
+  if (scroll) {
+    $("#art-section").scrollIntoView({ behavior: "smooth" });
+  }
+}
+
 // Stripe Payment Link should redirect to: https://YOUR_DOMAIN/?session_id={CHECKOUT_SESSION_ID}
 // The Worker verifies the Checkout Session with Stripe before artwork is unlocked.
 // Do not trust a bare ?unlocked=true query parameter.
@@ -187,29 +261,34 @@ async function verifyReturnPayment() {
   const params = new URLSearchParams(location.search);
   const sessionId = params.get("session_id");
   // A bare ?unlocked=true is never proof of payment.
-  if (!sessionId) return;
+  if (!sessionId) {
+    const saved = loadSavedResult();
+    if (saved && isResultUnlocked(saved)) {
+      currentResult = saved;
+      syncUnlockUi(saved);
+      await openArtStudio({ scroll: false });
+      setStatus("Restored your unlocked artwork on this browser.");
+    }
+    return;
+  }
   const saved = loadSavedResult();
   if (!saved) {
-    setStatus("Your saved name was not found on this device. Please create it again after confirming your payment.");
+    setStatus("Your saved name was not found on this device. Please create it again or contact yg.aicompany@proton.me with your Stripe receipt.");
     return;
   }
   setStatus("Confirming your payment securely…");
   try {
     const purchaseRef = storageGet(PURCHASE_KEY);
-    if (!purchaseRef) throw new Error("This purchase cannot be matched to the browser that started it. Please contact support with your receipt.");
+    if (!purchaseRef) throw new Error("This purchase cannot be matched to the browser that started it. Please contact yg.aicompany@proton.me with your receipt.");
     const response = await fetch(`${WORKER_API_BASE}/api/verify-session?session_id=${encodeURIComponent(sessionId)}&purchase_ref=${encodeURIComponent(purchaseRef)}`);
     const data = await response.json();
     if (!response.ok || data.paid !== true) throw new Error(data.error || "Payment could not be verified.");
+    saveUnlockRecord(sessionId, purchaseRef, saved);
     history.replaceState({}, "", location.pathname + location.hash);
-    $("#result-section").classList.add("hidden");
-    $("#art-section").classList.remove("hidden");
-    ensureStyleControls();
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    drawArtwork("avatar", "washi");
-    $("#art-section").scrollIntoView({ behavior: "smooth" });
+    await openArtStudio({ scroll: true });
     setStatus("");
   } catch (error) {
-    setStatus(error.message || "Payment verification failed. Please contact support with your Stripe receipt.");
+    setStatus(error.message || "Payment verification failed. Please contact yg.aicompany@proton.me with your Stripe receipt.");
   }
 }
 
@@ -371,6 +450,7 @@ $("#download-art").addEventListener("click", () => {
 
 (async function init() {
   ensureStyleControls();
+  ensureReopenArtButton();
   const saved = loadSavedResult();
   if (saved) renderResult(saved);
   await verifyReturnPayment();
