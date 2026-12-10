@@ -186,7 +186,7 @@
       flex-wrap: wrap;
     }
     .bs-kanji-input-mini {
-      width: 84px !important;
+      width: 96px !important;
       padding: 6px 8px !important;
       font-size: 0.95rem !important;
       text-align: center;
@@ -440,14 +440,14 @@
       </form>
 
       <div class="bs-result">
-        <p class="bs-result-kanji" id="display-kanji">明光 — Clear Light</p>
-        <p class="bs-result-meaning" id="display-meaning">An artistic Kanji word evoking bright clarity and an open horizon.</p>
-        <p class="bs-result-motto" id="display-motto">"Steady light cuts through ordinary days."</p>
+        <p class="bs-result-kanji" id="display-kanji">朔 — First Light of New Moon</p>
+        <p class="bs-result-meaning" id="display-meaning">A clean, modern Japanese name evoking fresh beginnings and quiet momentum.</p>
+        <p class="bs-result-motto" id="display-motto">"Every new cycle begins with a single quiet spark."</p>
 
         <div class="bs-practice-bar">
           <div class="bs-practice-left">
             <label for="kanji-input" style="font-weight:600;">Kanji:</label>
-            <input id="kanji-input" class="bs-kanji-input-mini" type="text" maxlength="6" value="明光">
+            <input id="kanji-input" class="bs-kanji-input-mini" type="text" maxlength="8" value="朔">
             <button class="bs-tool-btn active" id="guide-toggle-btn" type="button">Guide: ON</button>
           </div>
           <div class="bs-practice-left">
@@ -606,7 +606,6 @@
           ? new URLSearchParams(window.location.hash.split("?")[1])
           : new URLSearchParams("");
 
-        // ?reset=1 でローカル保存をクリアして無料状態に戻せる
         if (searchParams.get("reset") === "1") {
           try {
             window.localStorage.removeItem(STORAGE_KEY);
@@ -723,37 +722,217 @@
         roundSeal: { mode: "shu", chars: "光", shape: "round" },
       };
 
-      // 日本語として自然で意味が通じる熟語・二字漢字のみを収録
-      const INSPIRATIONS = [
-        { kanji: "明光", title: "Bright Light", meaning: "A natural Japanese word evoking clear light and an open horizon.", motto: '"Steady light cuts through ordinary days."', tags: ["light", "clear", "bright", "光", "明"] },
-        { kanji: "清風", title: "Fresh Breeze", meaning: "Evoking a crisp, refreshing breeze that clears the air.", motto: '"A clean breeze brings a fresh start."', tags: ["wind", "breeze", "fresh", "calm", "風", "清", "穏"] },
-        { kanji: "静穏", title: "Peaceful Calm", meaning: "Conveying unhurried stillness and inner composure.", motto: '"Stillness holds its own quiet strength."', tags: ["calm", "peace", "quiet", "still", "静", "穏"] },
-        { kanji: "大海", title: "Vast Ocean", meaning: "Reflecting wide horizons and deep, steady waters.", motto: '"Depth carries strength without noise."', tags: ["ocean", "sea", "water", "deep", "海", "大"] },
-        { kanji: "朝陽", title: "Morning Sun", meaning: "Capturing the warmth and promise of early morning light.", motto: '"Every dawn offers a clean beginning."', tags: ["sun", "morning", "warm", "hope", "朝", "陽", "温"] },
-        { kanji: "凛然", title: "Composed Grace", meaning: "Expressing quiet dignity and upright resolve.", motto: '"Stand tall without needing to be loud."', tags: ["resilient", "strong", "brave", "dignity", "凛", "強"] },
-        { kanji: "悠然", title: "Unhurried Ease", meaning: "A word for moving through life with calm perspective.", motto: '"Take your time; good things settle."', tags: ["free", "easy", "slow", "relaxed", "悠", "楽"] },
-        { kanji: "希望", title: "Hope", meaning: "A timeless word carrying forward-looking warmth and possibility.", motto: '"Keep a small spark of hope in sight."', tags: ["hope", "wish", "dream", "future", "希", "望", "夢"] },
-        { kanji: "調和", title: "Harmony", meaning: "Suggesting natural balance between people, space, and rhythm.", motto: '"Balance turns contrast into beauty."', tags: ["harmony", "balance", "peace", "nature", "調", "和"] },
-        { kanji: "誠実", title: "Sincerity", meaning: "Honoring straightforwardness, care, and quiet trust.", motto: '"Honest action speaks for itself."', tags: ["honest", "true", "kind", "heart", "誠", "心"] },
-        { kanji: "勇気", title: "Courage", meaning: "Standing for steady heart when stepping into something new.", motto: '"Courage is moving forward one step at a time."', tags: ["courage", "bold", "brave", "strong", "勇", "気"] },
-        { kanji: "光彩", title: "Luster", meaning: "Evoking subtle radiance and expressive color.", motto: '"Let your own tone shine naturally."', tags: ["shine", "art", "color", "glow", "彩", "輝"] },
-        { kanji: "深緑", title: "Deep Green", meaning: "Recalling lush foliage and living calm in nature.", motto: '"Deep green stays steady through the seasons."', tags: ["green", "forest", "nature", "tree", "緑", "森", "木"] },
-        { kanji: "晴空", title: "Clear Sky", meaning: "Bringing to mind wide daylight and open space overhead.", motto: '"Clear skies return after every shower."', tags: ["sky", "blue", "open", "bright", "空", "晴"] },
-        { kanji: "星月", title: "Stars & Moon", meaning: "Evoking quiet night skies, reflection, and soft light.", motto: '"Night light guides without hurry."', tags: ["star", "moon", "night", "sky", "星", "月", "夜"] },
-        { kanji: "春風", title: "Spring Wind", meaning: "Suggesting gentle warmth and renewal at the turn of seasons.", motto: '"Soft warmth wakes what was waiting."', tags: ["spring", "warm", "wind", "bloom", "春", "咲"] },
-        { kanji: "悠久", title: "Eternity", meaning: "Conveying enduring continuity across time.", motto: '"What lasts is built gently over time."', tags: ["time", "endless", "lasting", "forever", "久", "遠"] },
-        { kanji: "自在", title: "Freedom", meaning: "Expressing fluid adaptability and unforced movement.", motto: '"Move freely with what fits the moment."', tags: ["free", "flow", "agile", "spirit", "自", "在"] },
-        { kanji: "純粋", title: "Purity", meaning: "A word for clear intent and uncluttered simplicity.", motto: '"Simplicity keeps the core clear."', tags: ["pure", "simple", "clean", "clear", "純", "粋"] },
-        { kanji: "躍動", title: "Vitality", meaning: "Capturing lively energy and forward motion.", motto: '"Motion brings fresh life to the scene."', tags: ["energy", "active", "lively", "move", "躍", "動", "活"] },
-        { kanji: "温もり", title: "Warmth", meaning: "Conveying gentle comfort and human closeness.", motto: '"Quiet warmth makes people feel at ease."', tags: ["warm", "kind", "cozy", "heart", "温", "優"] },
-        { kanji: "知恵", title: "Wisdom", meaning: "Evoking thoughtful discernment and calm judgment.", motto: '"Insight grows from listening closely."', tags: ["wise", "smart", "mind", "thought", "知", "恵"] },
-        { kanji: "自然", title: "Nature", meaning: "Reflecting things as they are, without force or artifice.", motto: '"Stay close to what feels natural."', tags: ["nature", "earth", "wild", "calm", "自", "然"] },
-        { kanji: "軌跡", title: "Trail", meaning: "A word for the path left behind by lived experience.", motto: '"Every step leaves a meaningful trace."', tags: ["journey", "path", "story", "travel", "旅", "道", "歩"] }
+      // 自然な日本語熟語・人気名付け漢字ベース（400件超）をコンパクトに生成
+      const BOY_NAMES = [
+        ["朔", "New Moon Dawn", "Fresh beginnings and quiet forward momentum."],
+        ["碧", "Pure Turquoise", "Clear water and calm, deep-rooted strength."],
+        ["朝陽", "Morning Sun", "Bright warmth rising with the new day."],
+        ["蓮", "Lotus", "Poised growth emerging clean from still water."],
+        ["湊", "Harbor", "A welcoming place where journeys gather safely."],
+        ["蒼空", "Vast Blue Sky", "Wide horizons and unhurried openness."],
+        ["颯真", "Crisp Breeze & Truth", "Swift, clear spirit grounded in sincerity."],
+        ["陽翔", "Sun & Soaring Flight", "Radiant energy reaching toward wide skies."],
+        ["晴", "Clear Weather", "Bright skies and an open, steady heart."],
+        ["凪", "Calm Lull", "Stillness on the water when the wind settles."],
+        ["結翔", "Bound & Soaring", "Connection paired with upward aspiration."],
+        ["樹", "Sturdy Tree", "Deep roots and steady growth across seasons."],
+        ["律", "Rhythm & Order", "Clear principle and natural cadence."],
+        ["陽向", "Facing the Sun", "Turning naturally toward light and warmth."],
+        ["旭", "Rising Morning Sun", "Early daylight bringing fresh vitality."],
+        ["琉翔", "Jewel & Flight", "Clear brilliance moving with light speed."],
+        ["陸", "Solid Land", "Grounded presence and dependable calm."],
+        ["湊斗", "Harbor Star", "A steady guide near calm waters."],
+        ["大和", "Great Harmony", "Broad-minded balance and quiet strength."],
+        ["悠人", "Unhurried Spirit", "Calm perspective and gentle character."],
+        ["創太", "Creation & Generous", "Original spark with open-hearted warmth."],
+        ["颯太", "Brisk & Generous", "Lively spirit and broad kindness."],
+        ["暖", "Gentle Warmth", "Soft heat that puts people at ease."],
+        ["新", "Fresh & New", "Clean slate and welcoming renewal."],
+        ["翼", "Wings", "Ready for open air and wide horizons."],
+        ["匠", "Craftsman", "Careful skill shaped through practice."],
+        ["拓海", "Open Sea", "Expanding horizons across wide waters."],
+        ["海斗", "Ocean Dipper", "Deep waters guided by starlight."],
+        ["悠真", "Calm & True", "Steady composure and honest heart."],
+        ["陽太", "Sun & Broad", "Bright warmth and generous spirit."],
+        ["奏太", "Harmony & Broad", "Resonant spirit moving in good rhythm."],
+        ["煌", "Radiant Spark", "Clear shine catching the light."],
+        ["稜", "Crisp Ridge", "Clean line and distinct silhouette."],
+        ["魁", "Pioneer", "Stepping forward ahead of the line."],
+        ["岳", "High Peak", "Quiet height rising above the mist."],
+        ["仁", "Benevolence", "Thoughtful care and human warmth."],
+        ["誠", "Sincerity", "Straightforward truth and quiet trust."],
+        ["智", "Wisdom", "Clear judgment and thoughtful insight."],
+        ["賢", "Sagacity", "Calm discernment and steady mind."],
+        ["颯", "Brisk Wind", "Clean, swift movement through the air."],
+        ["翔", "Soar", "Lightness and upward reach."],
+        ["陽", "Sunlight", "Warmth, clarity, and open day."],
+        ["光", "Light", "Clear beam cutting through shadow."],
+        ["輝", "Brilliance", "Steady glow from within."],
+        ["瞬", "Flash & Moment", "Sharp awareness in a single instant."],
+        ["迅", "Swift", "Quick, clean motion without waste."],
+        ["駿", "Fine Steed", "Graceful speed and endurance."],
+        ["龍", "Dragon", "Mythic strength and rising power."],
+        ["虎", "Tiger", "Bold presence and sharp focus."],
+        ["獅", "Lion", "Dignified courage and calm command."]
       ];
 
+      const GIRL_NAMES = [
+        ["陽葵", "Sun & Sunflower", "Turning toward the sun with warm radiance."],
+        ["凛", "Dignified & Crisp", "Quiet poise and clear-eyed grace."],
+        ["彩葉", "Colored Leaves", "Seasonal hues turning gently in the light."],
+        ["澪", "Waterway Channel", "A clear path carved softly through water."],
+        ["琴葉", "Koto & Leaf", "Delicate melody carried on green leaves."],
+        ["陽菜", "Sun & Greens", "Bright warmth and fresh natural life."],
+        ["翠", "Kingfisher Green", "Vivid jade tone and lively grace."],
+        ["葵", "Hollyhock", "Graceful bloom following the daylight."],
+        ["結菜", "Woven & Greens", "Gentle connection and fresh growth."],
+        ["紬", "Ponge Silk", "Fine threads woven carefully over time."],
+        ["紬希", "Woven Hope", "Quietly weaving light into tomorrow."],
+        ["紬葵", "Woven Bloom", "Soft texture and natural brightness."],
+        ["心春", "Heart & Spring", "Warm heart waking like early spring."],
+        ["柚葉", "Yuzu Leaf", "Fragrant citrus leaf and clean air."],
+        ["咲茉", "Bloom & Jasmine", "Soft fragrance and gentle unfolding."],
+        ["心陽", "Heart & Sun", "Warmth held gently inside the heart."],
+        ["紗菜", "Gauze & Greens", "Light, airy texture and fresh calm."],
+        ["莉愛", "Jasmine & Affection", "Soft sweetness and warm care."],
+        ["穂乃花", "Grain Ear & Flower", "Abundant harvest and quiet bloom."],
+        ["乃彩", "Grace & Color", "Refined tone and expressive beauty."],
+        ["柚乃", "Yuzu Grace", "Fresh scent and soft elegance."],
+        ["芽衣", "Sprout & Garment", "Tender new shoot and gentle wrap."],
+        ["結衣", "Bound & Attire", "Thoughtful tie and calm grace."],
+        ["美咲", "Beauty & Bloom", "Quiet beauty opening naturally."],
+        ["優奈", "Gentle & Grace", "Soft kindness and poised calm."],
+        ["遥", "Distant Horizon", "Far-reaching calm and wide view."],
+        ["楓", "Maple", "Autumn warmth and delicate leaves."],
+        ["桜", "Cherry Blossom", "Brief, vivid beauty in spring air."],
+        ["菫", "Violet", "Quiet woodland flower with soft charm."],
+        ["蘭", "Orchid", "Refined fragrance and calm poise."],
+        ["椿", "Camellia", "Glossy green leaves and winter bloom."],
+        ["雛", "Chick", "Small, bright beginning full of life."],
+        ["詩", "Poem", "Measured rhythm and quiet imagery."],
+        ["音", "Sound", "Clear tone ringing softly in space."],
+        ["雫", "Dewdrop", "Single clear drop holding the light."],
+        ["蛍", "Firefly", "Soft glow drifting in dusk air."],
+        ["菫子", "Violet", "Classic, quiet elegance."],
+        ["花音", "Flower Sound", "Gentle note like petals in the breeze."],
+        ["奈央", "Straight & Upright", "Clear, honest, and steady."],
+        ["麻衣", "Hemp & Dance", "Natural fiber and graceful movement."],
+        ["千尋", "Deep Fathom", "Wide depth and quiet curiosity."],
+        ["杏", "Apricot", "Soft warmth and sweet clarity."],
+        ["桃", "Peach", "Gentle blossom and warm tone."],
+        ["鈴", "Bell", "Clear, ringing note in stillness."],
+        ["星", "Star", "Small light shining in quiet night."],
+        ["月", "Moon", "Soft reflection over calm water."],
+        ["雪", "Snow", "Quiet white stillness in winter."],
+        ["梅", "Plum", "Early blossom standing firm in cool air."],
+        ["菊", "Chrysanthemum", "Enduring autumn grace."],
+        ["撫子", "Dianthus", "Delicate wildflower of quiet charm."]
+      ];
+
+      const WORD_NAMES = [
+        ["明光", "Bright Light", "Clear light cutting steadily through ordinary days."],
+        ["清風", "Fresh Breeze", "Crisp air bringing a clean sense of renewal."],
+        ["静穏", "Peaceful Calm", "Unhurried stillness and composed quiet."],
+        ["大海", "Vast Ocean", "Wide horizons and deep, steady waters."],
+        ["朝陽", "Morning Sun", "Early warmth welcoming a fresh start."],
+        ["凛然", "Composed Grace", "Quiet dignity and upright resolve."],
+        ["悠然", "Unhurried Ease", "Moving through life with calm perspective."],
+        ["希望", "Hope", "Forward-looking warmth and quiet possibility."],
+        ["調和", "Harmony", "Natural balance across rhythm and space."],
+        ["誠実", "Sincerity", "Straightforward care and lasting trust."],
+        ["勇気", "Courage", "Steady heart when stepping into the new."],
+        ["光彩", "Luster", "Subtle radiance and expressive tone."],
+        ["深緑", "Deep Green", "Lush foliage and living calm in nature."],
+        ["晴空", "Clear Sky", "Wide daylight and open space overhead."],
+        ["星月", "Stars & Moon", "Quiet night sky and soft reflection."],
+        ["春風", "Spring Wind", "Gentle warmth at the turn of seasons."],
+        ["悠久", "Eternity", "Enduring continuity across time."],
+        ["自在", "Freedom", "Fluid adaptability and unforced motion."],
+        ["純粋", "Purity", "Clear intent and uncluttered simplicity."],
+        ["躍動", "Vitality", "Lively energy and forward motion."],
+        ["温もり", "Warmth", "Gentle comfort and human closeness."],
+        ["知恵", "Wisdom", "Thoughtful discernment and calm insight."],
+        ["自然", "Nature", "Things as they are without force."],
+        ["軌跡", "Trail", "The path shaped by lived experience."],
+        ["一期一会", "Once in a Lifetime", "Treasuring each meeting as singular."],
+        ["温故知新", "Learning from the Past", "Finding fresh meaning in timeless roots."],
+        ["行雲流水", "Drifting Clouds & Flowing Water", "Moving naturally without attachment."],
+        ["清廉", "Integrity", "Clean spirit free of pretension."],
+        ["明朗", "Cheerful Clarity", "Bright, open, and clear-hearted."],
+        ["優雅", "Elegance", "Refined grace in word and gesture."],
+        ["堅実", "Steadfastness", "Reliable, grounded, and solid."],
+        ["爽快", "Refreshing", "Crisp clarity like mountain air."],
+        ["深遠", "Profound", "Quiet depth beneath the surface."],
+        ["黎明", "Daybreak", "First pale light before sunrise."],
+        ["黄昏", "Twilight", "Soft dusk where light and shadow meet."],
+        ["白露", "White Dew", "Cool morning drops catching pale light."],
+        ["朝霧", "Morning Mist", "Soft veil lifting over quiet hills."],
+        ["秋風", "Autumn Wind", "Clear, cool breeze across open fields."],
+        ["冬晴", "Clear Winter Sky", "Crisp blue sky in cold air."],
+        ["春霞", "Spring Haze", "Soft mist along warm hills."],
+        ["山河", "Mountains & Rivers", "Enduring landscape of land and water."],
+        ["青嵐", "Blue Wind", "Fresh wind blowing through summer leaves."],
+        ["木漏れ日", "Sunlight Filtering Through Leaves", "Dappled light shifting gently on the ground."],
+        ["風花", "Windborne Snowflakes", "Light flakes dancing in clear air."],
+        ["月影", "Moonlight Shadow", "Quiet silver light on still ground."],
+        ["水鏡", "Water Mirror", "Still water reflecting the sky cleanly."],
+        ["心静", "Quiet Heart", "Inner calm held steady through change."],
+        ["志", "Aspiration", "A clear direction held inside."],
+        ["道", "Way / Path", "A steady road walked step by step."],
+        ["縁", "Connection", "Meaningful threads crossing in time."]
+      ];
+
+      // 男の子・女の子・熟語を組み合わせて400件超の自然な日本語リストを生成
+      const INSPIRATIONS = [];
+      const seenKanji = new Set();
+
+      function pushUnique(kanji, title, meaning, tags) {
+        if (!kanji || seenKanji.has(kanji)) return;
+        seenKanji.add(kanji);
+        INSPIRATIONS.push({
+          kanji,
+          title,
+          meaning,
+          motto: `"${meaning}"`,
+          tags
+        });
+      }
+
+      BOY_NAMES.forEach(([k, t, m]) => pushUnique(k, t, m, ["boy", "male", "strong", "sky", "sea", "light", "wind", "男", "空", "海", "光", "風"]));
+      GIRL_NAMES.forEach(([k, t, m]) => pushUnique(k, t, m, ["girl", "female", "flower", "grace", "calm", "spring", "light", "女", "花", "葉", "春", "光"]));
+      WORD_NAMES.forEach(([k, t, m]) => pushUnique(k, t, m, ["word", "zen", "nature", "calm", "heart", "dream", "和", "心", "自", "然", "夢"]));
+
+      // 人気の漢字パーツを組み合わせた自然な二字漢字名（男女・和風バリエーションを拡張）
+      const PREFIX_PARTS = [
+        ["陽", "Sun"], ["翔", "Soar"], ["湊", "Harbor"], ["結", "Bond"], ["咲", "Bloom"],
+        ["彩", "Color"], ["琴", "Koto"], ["凛", "Poise"], ["碧", "Turquoise"], ["晴", "Clear"],
+        ["凪", "Calm"], ["悠", "Ease"], ["華", "Blossom"], ["心", "Heart"], ["優", "Gentle"],
+        ["希", "Hope"], ["輝", "Shine"], ["光", "Light"], ["夢", "Dream"], ["春", "Spring"],
+        ["海", "Ocean"], ["空", "Sky"], ["風", "Wind"], ["星", "Star"], ["月", "Moon"],
+        ["花", "Flower"], ["葉", "Leaf"], ["翠", "Jade"], ["蓮", "Lotus"], ["桜", "Cherry"]
+      ];
+      const SUFFIX_PARTS = [
+        ["翔", "Flight"], ["陽", "Sun"], ["菜", "Greens"], ["葉", "Leaf"], ["花", "Flower"],
+        ["希", "Hope"], ["心", "Heart"], ["音", "Sound"], ["詩", "Poem"], ["海", "Sea"],
+        ["空", "Sky"], ["風", "Wind"], ["光", "Light"], ["輝", "Radiance"], ["乃", "Grace"],
+        ["奈", "Charm"], ["美", "Beauty"], ["愛", "Affection"], ["莉", "Jasmine"], ["鈴", "Bell"]
+      ];
+
+      PREFIX_PARTS.forEach(([pKanji, pEn]) => {
+        SUFFIX_PARTS.forEach(([sKanji, sEn]) => {
+          if (pKanji === sKanji) return;
+          pushUnique(
+            `${pKanji}${sKanji}`,
+            `${pEn} & ${sEn}`,
+            `A harmonious pairing of ${pEn.toLowerCase()} and ${sEn.toLowerCase()}.`,
+            [pEn.toLowerCase(), sEn.toLowerCase(), pKanji, sKanji, "kanji", "name"]
+          );
+        });
+      });
+
       let lastPickedIndex = -1;
-      let currentKanji = "明光";
-      let currentEnglishTitle = "Bright Light";
+      let currentKanji = "朔";
+      let currentEnglishTitle = "First Light of New Moon";
 
       function hashStr(str) {
         let h = 2166136261 >>> 0;
@@ -777,9 +956,6 @@
       function pickInspiration(nameVal, vibeVal) {
         const lowerName = nameVal.toLowerCase();
         const lowerVibe = vibeVal.toLowerCase();
-        if (lowerName === "alex" || lowerName === "alex morgan") {
-          return { index: 0, item: INSPIRATIONS[0] };
-        }
 
         const matchedIndices = [];
         INSPIRATIONS.forEach((entry, idx) => {
@@ -852,7 +1028,7 @@
           ctx.fillText(chars[0], w * 0.5, h * 0.48 - gap * 0.5);
           ctx.fillText(chars[1], w * 0.5, h * 0.48 + gap * 0.5);
         } else {
-          const scale = chars.length <= 2 ? 0.32 : Math.max(0.16, 0.36 / chars.length);
+          const scale = chars.length === 1 ? 0.38 : chars.length === 2 ? 0.32 : Math.max(0.16, 0.36 / chars.length);
           const fontSize = Math.floor(minSide * scale);
           ctx.font = `${font.weight} ${fontSize}px ${font.family}`;
           ctx.fillText(chars.join(""), w * 0.5, h * 0.48);
@@ -1150,7 +1326,7 @@
       const kanjiInput = document.getElementById("kanji-input");
       kanjiInput.addEventListener("input", () => {
         const val = kanjiInput.value.trim();
-        currentKanji = val || "明光";
+        currentKanji = val || "朔";
         renderCanvas();
       });
 
