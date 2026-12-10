@@ -440,14 +440,14 @@
       </form>
 
       <div class="bs-result">
-        <p class="bs-result-kanji" id="display-kanji">玲光 — Clear Light</p>
-        <p class="bs-result-meaning" id="display-meaning">An artistic Kanji interpretation inspired by clarity and quiet radiance.</p>
+        <p class="bs-result-kanji" id="display-kanji">明光 — Clear Light</p>
+        <p class="bs-result-meaning" id="display-meaning">An artistic Kanji word evoking bright clarity and an open horizon.</p>
         <p class="bs-result-motto" id="display-motto">"Steady light cuts through ordinary days."</p>
 
         <div class="bs-practice-bar">
           <div class="bs-practice-left">
             <label for="kanji-input" style="font-weight:600;">Kanji:</label>
-            <input id="kanji-input" class="bs-kanji-input-mini" type="text" maxlength="6" value="玲光">
+            <input id="kanji-input" class="bs-kanji-input-mini" type="text" maxlength="6" value="明光">
             <button class="bs-tool-btn active" id="guide-toggle-btn" type="button">Guide: ON</button>
           </div>
           <div class="bs-practice-left">
@@ -573,9 +573,6 @@
 
   <script>
     try {
-      // Stripe Payment Link URL
-      // Stripe Dashboard 側の「After payment redirect」には
-      // https://yg-1ab-dev.github.io/babel-sense-shodo/?paid_ok=1 を設定する
       const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/test_5kQ5kwgaifcDbgwcOEfUQ00";
       const STORAGE_KEY = "bs_shodo_keepsake_unlocked_v1";
 
@@ -603,11 +600,23 @@
       const canvas = document.getElementById("shodo-canvas");
       const canvasWrap = document.getElementById("canvas-wrap");
 
-      function checkPaidFromUrlAndStorage() {
+      function resolveUnlockState() {
         const searchParams = new URLSearchParams(window.location.search);
         const hashQuery = window.location.hash && window.location.hash.includes("?")
           ? new URLSearchParams(window.location.hash.split("?")[1])
           : new URLSearchParams("");
+
+        // ?reset=1 でローカル保存をクリアして無料状態に戻せる
+        if (searchParams.get("reset") === "1") {
+          try {
+            window.localStorage.removeItem(STORAGE_KEY);
+          } catch (_) {}
+          const cleanUrl = window.location.origin + window.location.pathname;
+          if (window.history && typeof window.history.replaceState === "function") {
+            window.history.replaceState({}, document.title, cleanUrl);
+          }
+          return false;
+        }
 
         const hasPaidParam =
           searchParams.get("paid_ok") === "1" ||
@@ -637,7 +646,7 @@
 
       const params = new URLSearchParams(window.location.search);
       const isDevMode = params.get("dev") === "1";
-      let isPaidUnlocked = checkPaidFromUrlAndStorage();
+      let isPaidUnlocked = resolveUnlockState();
 
       let showGuide = true;
       let strokes = [];
@@ -714,24 +723,37 @@
         roundSeal: { mode: "shu", chars: "光", shape: "round" },
       };
 
+      // 日本語として自然で意味が通じる熟語・二字漢字のみを収録
       const INSPIRATIONS = [
-        { kanji: "玲光", title: "Clear Light", meaning: "An artistic Kanji interpretation inspired by clarity and quiet radiance.", motto: '"Steady light cuts through ordinary days."', tags: ["light", "clear", "bright", "光", "明", "澄"] },
-        { kanji: "蒼風", title: "Calm Wind", meaning: "An artistic Kanji interpretation inspired by open skies and steady movement.", motto: '"Move gently, stay grounded."', tags: ["wind", "calm", "sky", "air", "風", "穏", "空"] },
-        { kanji: "陽輝", title: "Warm Radiance", meaning: "An artistic Kanji interpretation inspired by morning warmth and inner strength.", motto: '"Small warmth changes the room."', tags: ["sun", "warm", "hope", "shine", "陽", "輝", "温"] },
-        { kanji: "静流", title: "Quiet Current", meaning: "An artistic Kanji interpretation inspired by deep water flowing without rush.", motto: '"Stillness holds its own momentum."', tags: ["quiet", "still", "water", "flow", "静", "流", "水"] },
-        { kanji: "海碧", title: "Deep Horizon", meaning: "An artistic Kanji interpretation echoing vast waters and peaceful depth.", motto: '"Depth carries strength without noise."', tags: ["ocean", "sea", "blue", "deep", "海", "碧", "波"] },
-        { kanji: "凛芯", title: "Resilient Core", meaning: "An artistic Kanji interpretation symbolizing composure under pressure.", motto: '"Bend with grace, never break within."', tags: ["resilient", "strong", "brave", "focus", "凛", "芯", "強"] },
-        { kanji: "響華", title: "Echoing Bloom", meaning: "An artistic Kanji interpretation blending expressive grace and unfolding beauty.", motto: '"Your voice leaves a gentle trace."', tags: ["art", "grace", "bloom", "express", "華", "響", "咲"] },
-        { kanji: "暁星", title: "First Star", meaning: "An artistic Kanji interpretation evoking dawn transitions and quiet guiding light.", motto: '"Even before sunrise, a star shows the way."', tags: ["star", "dawn", "night", "dream", "星", "暁", "夢"] },
-        { kanji: "翠葉", title: "Living Leaf", meaning: "An artistic Kanji interpretation rooted in fresh growth and natural balance.", motto: '"New green always finds a way through."', tags: ["nature", "green", "forest", "growth", "翠", "葉", "緑"] },
-        { kanji: "悠雲", title: "Drifting Cloud", meaning: "An artistic Kanji interpretation celebrating unhurried perspective and freedom.", motto: '"Let passing clouds stay light."', tags: ["free", "soft", "cloud", "travel", "悠", "雲", "旅"] },
-        { kanji: "焔心", title: "Inner Ember", meaning: "An artistic Kanji interpretation for quiet passion kept alive inside.", motto: '"A small ember warms the longest night."', tags: ["fire", "passion", "heart", "energy", "焔", "心", "熱"] },
-        { kanji: "白露", title: "Morning Dew", meaning: "An artistic Kanji interpretation of pure beginnings and delicate clarity.", motto: '"Freshness starts at the edge of morning."', tags: ["pure", "fresh", "dew", "morning", "露", "白", "朝"] }
+        { kanji: "明光", title: "Bright Light", meaning: "A natural Japanese word evoking clear light and an open horizon.", motto: '"Steady light cuts through ordinary days."', tags: ["light", "clear", "bright", "光", "明"] },
+        { kanji: "清風", title: "Fresh Breeze", meaning: "Evoking a crisp, refreshing breeze that clears the air.", motto: '"A clean breeze brings a fresh start."', tags: ["wind", "breeze", "fresh", "calm", "風", "清", "穏"] },
+        { kanji: "静穏", title: "Peaceful Calm", meaning: "Conveying unhurried stillness and inner composure.", motto: '"Stillness holds its own quiet strength."', tags: ["calm", "peace", "quiet", "still", "静", "穏"] },
+        { kanji: "大海", title: "Vast Ocean", meaning: "Reflecting wide horizons and deep, steady waters.", motto: '"Depth carries strength without noise."', tags: ["ocean", "sea", "water", "deep", "海", "大"] },
+        { kanji: "朝陽", title: "Morning Sun", meaning: "Capturing the warmth and promise of early morning light.", motto: '"Every dawn offers a clean beginning."', tags: ["sun", "morning", "warm", "hope", "朝", "陽", "温"] },
+        { kanji: "凛然", title: "Composed Grace", meaning: "Expressing quiet dignity and upright resolve.", motto: '"Stand tall without needing to be loud."', tags: ["resilient", "strong", "brave", "dignity", "凛", "強"] },
+        { kanji: "悠然", title: "Unhurried Ease", meaning: "A word for moving through life with calm perspective.", motto: '"Take your time; good things settle."', tags: ["free", "easy", "slow", "relaxed", "悠", "楽"] },
+        { kanji: "希望", title: "Hope", meaning: "A timeless word carrying forward-looking warmth and possibility.", motto: '"Keep a small spark of hope in sight."', tags: ["hope", "wish", "dream", "future", "希", "望", "夢"] },
+        { kanji: "調和", title: "Harmony", meaning: "Suggesting natural balance between people, space, and rhythm.", motto: '"Balance turns contrast into beauty."', tags: ["harmony", "balance", "peace", "nature", "調", "和"] },
+        { kanji: "誠実", title: "Sincerity", meaning: "Honoring straightforwardness, care, and quiet trust.", motto: '"Honest action speaks for itself."', tags: ["honest", "true", "kind", "heart", "誠", "心"] },
+        { kanji: "勇気", title: "Courage", meaning: "Standing for steady heart when stepping into something new.", motto: '"Courage is moving forward one step at a time."', tags: ["courage", "bold", "brave", "strong", "勇", "気"] },
+        { kanji: "光彩", title: "Luster", meaning: "Evoking subtle radiance and expressive color.", motto: '"Let your own tone shine naturally."', tags: ["shine", "art", "color", "glow", "彩", "輝"] },
+        { kanji: "深緑", title: "Deep Green", meaning: "Recalling lush foliage and living calm in nature.", motto: '"Deep green stays steady through the seasons."', tags: ["green", "forest", "nature", "tree", "緑", "森", "木"] },
+        { kanji: "晴空", title: "Clear Sky", meaning: "Bringing to mind wide daylight and open space overhead.", motto: '"Clear skies return after every shower."', tags: ["sky", "blue", "open", "bright", "空", "晴"] },
+        { kanji: "星月", title: "Stars & Moon", meaning: "Evoking quiet night skies, reflection, and soft light.", motto: '"Night light guides without hurry."', tags: ["star", "moon", "night", "sky", "星", "月", "夜"] },
+        { kanji: "春風", title: "Spring Wind", meaning: "Suggesting gentle warmth and renewal at the turn of seasons.", motto: '"Soft warmth wakes what was waiting."', tags: ["spring", "warm", "wind", "bloom", "春", "咲"] },
+        { kanji: "悠久", title: "Eternity", meaning: "Conveying enduring continuity across time.", motto: '"What lasts is built gently over time."', tags: ["time", "endless", "lasting", "forever", "久", "遠"] },
+        { kanji: "自在", title: "Freedom", meaning: "Expressing fluid adaptability and unforced movement.", motto: '"Move freely with what fits the moment."', tags: ["free", "flow", "agile", "spirit", "自", "在"] },
+        { kanji: "純粋", title: "Purity", meaning: "A word for clear intent and uncluttered simplicity.", motto: '"Simplicity keeps the core clear."', tags: ["pure", "simple", "clean", "clear", "純", "粋"] },
+        { kanji: "躍動", title: "Vitality", meaning: "Capturing lively energy and forward motion.", motto: '"Motion brings fresh life to the scene."', tags: ["energy", "active", "lively", "move", "躍", "動", "活"] },
+        { kanji: "温もり", title: "Warmth", meaning: "Conveying gentle comfort and human closeness.", motto: '"Quiet warmth makes people feel at ease."', tags: ["warm", "kind", "cozy", "heart", "温", "優"] },
+        { kanji: "知恵", title: "Wisdom", meaning: "Evoking thoughtful discernment and calm judgment.", motto: '"Insight grows from listening closely."', tags: ["wise", "smart", "mind", "thought", "知", "恵"] },
+        { kanji: "自然", title: "Nature", meaning: "Reflecting things as they are, without force or artifice.", motto: '"Stay close to what feels natural."', tags: ["nature", "earth", "wild", "calm", "自", "然"] },
+        { kanji: "軌跡", title: "Trail", meaning: "A word for the path left behind by lived experience.", motto: '"Every step leaves a meaningful trace."', tags: ["journey", "path", "story", "travel", "旅", "道", "歩"] }
       ];
 
       let lastPickedIndex = -1;
-      let currentKanji = "玲光";
-      let currentEnglishTitle = "Clear Light";
+      let currentKanji = "明光";
+      let currentEnglishTitle = "Bright Light";
 
       function hashStr(str) {
         let h = 2166136261 >>> 0;
@@ -1128,7 +1150,7 @@
       const kanjiInput = document.getElementById("kanji-input");
       kanjiInput.addEventListener("input", () => {
         const val = kanjiInput.value.trim();
-        currentKanji = val || "玲光";
+        currentKanji = val || "明光";
         renderCanvas();
       });
 
