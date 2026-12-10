@@ -657,7 +657,6 @@
       const isDevMode = params.get("dev") === "1";
       let isPaidUnlocked = resolveUnlockState();
 
-      // 筆の太さ（3段階）
       const THICKNESS_MAP = {
         fine:   { baseR: 0.0085, minR: 0.004,  maxR: 0.013,  speedFactor: 8 },
         medium: { baseR: 0.013,  minR: 0.0055, maxR: 0.019,  speedFactor: 11 },
@@ -805,7 +804,6 @@
         roundSeal: { mode: "shu", chars: "光", shape: "round" },
       };
 
-      // 女性らしく上品・やわらかい漢字名・熟語プール
       const FEMININE_ITEMS = [
         { kanji: "光葉", title: "Radiant Leaf", meaning: "A soft, natural Japanese name evoking sunlight resting on fresh leaves.", motto: '"Gentle light gives leaves their quiet luster."', tags: ["konoha", "このは", "コノハ", "葉", "光", "leaf", "gentle", "soft"] },
         { kanji: "陽葵", title: "Sun & Sunflower", meaning: "Turning toward the sun with warm radiance and gentle grace.", motto: '"Warmth follows where the heart turns."', tags: ["himari", "ひまり", "陽", "葵", "sun", "flower", "warm"] },
@@ -833,7 +831,6 @@
         { kanji: "白露", title: "Morning Dew", meaning: "Pure beginnings and delicate morning clarity.", motto: '"Freshness starts at the edge of morning."', tags: ["dew", "pure", "露", "白", "morning"] }
       ];
 
-      // 性別ニュートラル・自然/静けさ系の漢字名・熟語プール
       const NEUTRAL_ITEMS = [
         { kanji: "静穏", title: "Peaceful Calm", meaning: "Conveying unhurried stillness and inner composure.", motto: '"Stillness holds its own quiet strength."', tags: ["calm", "peace", "quiet", "still", "静", "穏"] },
         { kanji: "清風", title: "Fresh Breeze", meaning: "Evoking a crisp, refreshing breeze that clears the air.", motto: '"A clean breeze brings a fresh start."', tags: ["wind", "breeze", "fresh", "風", "清"] },
@@ -849,7 +846,6 @@
         { kanji: "木漏れ日", title: "Dappled Sunlight", meaning: "Sunlight filtering softly through leaves.", motto: '"Gentle light shifts softly across the ground."', tags: ["sun", "light", "tree", "leaf", "日"] }
       ];
 
-      // 男性的・力強い漢字名・熟語プール（男性名や力強さ指定のときに優先）
       const MASCULINE_ITEMS = [
         { kanji: "朔", title: "New Moon Dawn", meaning: "Fresh beginnings and quiet forward momentum.", motto: '"Every new cycle begins with a single quiet spark."', tags: ["朔", "new", "dawn"] },
         { kanji: "碧", title: "Pure Turquoise", meaning: "Clear water and calm, deep-rooted strength.", motto: '"Deep color holds steady poise."', tags: ["碧", "ocean", "sea", "blue"] },
@@ -1199,7 +1195,6 @@
 
         const font = FONT_MAP[fontKey] || FONT_MAP.yujiSyuku;
         const paper = PAPER_MAP[paperKey] || PAPER_MAP.kinariWashi;
-        // 筆strokesやポインター移動ではシードを変えず、ガイドフォントが勝手に切り替わらないように固定
         const rand = seededRand(`${currentKanji}|${fontKey}|${paperKey}|${sealKey}|${sealPos}|${ratio}`);
 
         const ctx = canvas.getContext("2d");
