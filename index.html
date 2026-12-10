@@ -557,7 +557,6 @@
       <dl class="legal-list">
         <div><dt>Seller / Merchant</dt><dd>YASUHIRO MATSUURA</dd></div>
         <div><dt>Brand</dt><dd>BABEL SENSE / YG AI COMPANY</dd></div>
-        <div><dt>Person in Charge of Operations</dt><dd>Yasu</dd></div>
         <div><dt>Address</dt><dd>Disclosed without delay upon request via email.</dd></div>
         <div><dt>Phone Number</dt><dd>Disclosed without delay upon request via email.</dd></div>
         <div><dt>Contact Email</dt><dd>yg.aicompany@proton.me</dd></div>
@@ -572,7 +571,6 @@
 
   <script>
     try {
-      // Stripe Payment Link URL（発行済みのURLを入れるとそのまま決済ページへ飛びます）
       const STRIPE_PAYMENT_LINK = "";
 
       const yearEl = document.getElementById("year");
@@ -638,7 +636,6 @@
       stripeLink.addEventListener("click", (e) => {
         if (!STRIPE_PAYMENT_LINK) {
           e.preventDefault();
-          // 未設定時は決済完了後のテスト状態にすぐ切り替えられるようにする
           alert("STRIPE_PAYMENT_LINK に Stripe Checkout URL を設定すると決済ページへ遷移します。今はテスト用にアンロック状態を有効化できます（右の Preview unlocked state も利用可）。");
           isPaidUnlocked = true;
           window.localStorage.setItem("bs_shodo_paid", "1");
