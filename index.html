@@ -10,53 +10,221 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kaisei+Tokumin:wght@700;800&family=Shippori+Mincho:wght@400;500;600;700;800&family=Yuji+Mai&family=Yuji+Syuku&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 
-  <!-- Cloudflare Web Analytics（トークンができたら下のコメントを外して YOUR_CF_TOKEN を書き換える）
-  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_CF_TOKEN"}'></script>
-  -->
-
   <style>
-    * { box-sizing: border-box; }
-    .customizer-box {
-      margin-top: 1.25rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid rgba(28, 27, 25, 0.12);
-      display: grid;
-      gap: 0.85rem;
-      text-align: left;
+    html, body {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      margin: 0;
+      padding: 16px;
+      background: #F4EFE6;
+      color: #1C1B19;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    .customizer-grid {
+    * { box-sizing: border-box; }
+    .bs-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .bs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(28, 27, 25, 0.14);
+      margin-bottom: 20px;
+    }
+    .bs-brand {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 1.1rem;
+    }
+    .bs-hero h1 {
+      font-family: "Shippori Mincho", serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.2;
+      margin: 8px 0;
+    }
+    .bs-panel {
+      background: #FAF8F5;
+      border: 1px solid rgba(28, 27, 25, 0.14);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .bs-form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
+      gap: 12px;
     }
-    @media (max-width: 640px) {
-      .customizer-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 680px) {
+      .bs-form-grid { grid-template-columns: 1fr; }
     }
-    .customizer-field label {
+    .bs-field label {
       display: block;
       font-size: 0.82rem;
       font-weight: 600;
-      margin-bottom: 0.3rem;
+      margin-bottom: 4px;
     }
-    .customizer-field select,
-    .customizer-field input[type="text"] {
+    .bs-field input,
+    .bs-field select {
       width: 100%;
-      padding: 0.55rem 0.7rem;
+      padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid rgba(28, 27, 25, 0.22);
-      background: rgba(255, 255, 255, 0.85);
+      background: #fff;
       color: #1C1B19;
+      font-size: 0.95rem;
+    }
+    .bs-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: none;
+      background: #C83228;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .bs-btn:hover { opacity: 0.92; }
+    .bs-result {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(28, 27, 25, 0.12);
+    }
+    .bs-kanji-title {
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .bs-stage {
+      margin: 14px 0;
+      padding: 16px;
+      border-radius: 12px;
+      background: repeating-conic-gradient(rgba(0,0,0,0.08) 0% 25%, rgba(0,0,0,0.02) 0% 50%) 50% / 20px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #shodo-canvas {
+      max-width: 100%;
+      max-height: 440px;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+    }
+    .bs-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(28, 27, 25, 0.12);
+      font-size: 0.85rem;
+      color: rgba(28, 27, 25, 0.75);
+      line-height: 1.6;
+    }
+    .legal-trigger {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-top: 6px;
+      display: inline-block;
+    }
+    .legal-dialog {
+      border: 1px solid rgba(28, 27, 25, 0.14);
+      border-radius: 14px;
+      background: #FAF8F5;
+      color: #1C1B19;
+      max-width: 620px;
+      width: calc(100% - 2rem);
+      padding: 0;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
+    }
+    .legal-dialog::backdrop {
+      background: rgba(28, 27, 25, 0.48);
+    }
+    .legal-modal-inner {
+      padding: 24px;
+    }
+    .legal-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid rgba(28, 27, 25, 0.12);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .legal-modal-header h2 {
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.2rem;
+      margin: 0;
+    }
+    .legal-close {
+      background: #fff;
+      border: 1px solid rgba(28, 27, 25, 0.2);
+      border-radius: 8px;
+      color: #1C1B19;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .legal-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
       font-size: 0.9rem;
     }
-    .result-card {
-      margin-top: 1.5rem;
-      padding: 1.25rem;
-      border-radius: 12px;
-      border: 1px solid rgba(28, 27, 25, 0.14);
-      background: rgba(255, 255, 255, 0.65);
+    .legal-list dt {
+      font-weight: 700;
+      font-size: 0.78rem;
+      opacity: 0.7;
     }
-    .result-meta {
-      margin-bottom: 1rem;
-      text
+    .legal-list dd {
+      margin: 2px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="bs-wrap">
+    <header class="bs-header">
+      <div class="bs-brand">BABEL SENSE</div>
+      <div>A name with meaning.</div>
+    </header>
+
+    <section class="bs-hero">
+      <div>YOUR STORY, WRITTEN IN KANJI</div>
+      <h1>A Japanese name<br><em>that feels like you.</em></h1>
+      <p>Discover a personal Kanji name, its meaning, and a motto inspired by your own story.</p>
+    </section>
+
+    <section class="bs-panel">
+      <form id="name-form">
+        <div class="bs-form-grid">
+          <div class="bs-field">
+            <label for="name">Your name (Required)</label>
+            <input id="name" name="name" type="text" maxlength="80" placeholder="e.g. Alex Morgan" value="Alex">
+          </div>
+          <div class="bs-field">
+            <label for="vibe">Your vibe (Optional)</label>
+            <input id="vibe" name="vibe" type="text" maxlength="180" placeholder="e.g. calm, ocean, resilient" value="calm">
+          </div>
+          <div class="bs-field">
+            <label for="kanji-override">Kanji Expression (2–4 chars)</label>
+            <input id="kanji-override" name="kanjiOverride" type="text" maxlength="8" value="玲光">
+          </div>
+          <div class="bs-field">
+            <label for="font-style">Brush / Font Style</label>
+            <select id="font-style">
+              <option value="yujiSyuku">Bold Brush (力強い毛筆)</option>
+              <option value="yuji
