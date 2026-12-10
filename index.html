@@ -1,249 +1,171 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FAF8F5">
-  <meta name="description" content="Discover a meaningful Japanese Kanji name, motto, and personal Shodō-inspired artwork.">
-  <title>BABEL SENSE — Your name, in Japanese spirit</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BABEL SENSE SHODO - Customizer Test</title>
+
+  <!-- ① 書体（フォント）を読み込む場所：ここは <head> の中に入れる -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@700;800&family=Shippori+Mincho:wght@600;800&family=Yuji+Mai&family=Yuji+Syuku&display=swap" rel="stylesheet">
+
   <style>
-    .legal-trigger {
-      background: none;
-      border: none;
-      color: inherit;
-      font: inherit;
-      font-size: 0.85rem;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
-      opacity: 0.78;
-      margin-top: 0.5rem;
-      padding: 0.25rem 0.5rem;
-    }
-    .legal-trigger:hover {
-      opacity: 1;
-    }
-    .legal-dialog {
-      border: 1px solid rgba(28, 27, 25, 0.14);
-      border-radius: 14px;
-      background: #FAF8F5;
-      color: #1C1B19;
-      max-width: 620px;
-      width: calc(100% - 2rem);
-      padding: 0;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
-    }
-    .legal-dialog::backdrop {
-      background: rgba(28, 27, 25, 0.48);
-      backdrop-filter: blur(2px);
-    }
-    .legal-modal-inner {
-      padding: 1.5rem 1.75rem 1.75rem;
-      text-align: left;
-    }
-    .legal-modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 1rem;
-      border-bottom: 1px solid rgba(28, 27, 25, 0.1);
-      padding-bottom: 0.9rem;
-      margin-bottom: 1rem;
-    }
-    .legal-modal-header h2 {
-      font-family: "Shippori Mincho", serif;
-      font-size: 1.25rem;
+    body {
+      font-family: sans-serif;
+      background: #141414;
+      color: #f5f5f5;
       margin: 0;
-      line-height: 1.35;
-    }
-    .legal-close {
-      background: none;
-      border: 1px solid rgba(28, 27, 25, 0.18);
-      border-radius: 8px;
-      color: #1C1B19;
-      font-size: 0.9rem;
-      padding: 0.25rem 0.65rem;
-      cursor: pointer;
-    }
-    .legal-list {
+      padding: 24px;
       display: grid;
-      gap: 0.75rem;
-      margin: 0;
-      font-size: 0.9rem;
-      line-height: 1.55;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
     }
-    .legal-list dt {
-      font-weight: 600;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      opacity: 0.72;
+    @media (max-width: 820px) {
+      body { grid-template-columns: 1fr; }
     }
-    .legal-list dd {
-      margin: 0.15rem 0 0;
+    .panel {
+      background: #1f1f1f;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    label { font-size: 13px; color: #bbb; display: block; margin-bottom: 4px; }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #3a3a3a;
+      background: #2a2a2a;
+      color: #fff;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    button {
+      background: #c83228;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    .preview-box {
+      background: repeating-conic-gradient(#2a2a2a 0% 25%, #1b1b1b 0% 50%) 50% / 24px 24px;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 420px;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 75vh;
+      height: auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <a class="wordmark" href="#" aria-label="BABEL SENSE home">BABEL <span>SENSE</span></a>
-    <span class="header-note">A name with meaning.</span>
-  </header>
 
-  <main>
-    <section class="hero">
-      <p class="eyebrow">YOUR STORY, WRITTEN IN KANJI</p>
-      <h1>A Japanese name<br><em>that feels like you.</em></h1>
-      <p class="hero-copy">Discover a personal Kanji name, its meaning, and a motto inspired by your own story.</p>
-      <div class="ink-line" aria-hidden="true"><span></span></div>
-    </section>
-
-    <section class="creator panel" id="creator">
-      <form id="name-form">
-        <label for="name">Your name <span class="required">Required</span></label>
-        <input id="name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="e.g. Alex Morgan" required>
-        <label for="vibe">Your vibe <span class="optional">Optional</span></label>
-        <input id="vibe" name="vibe" type="text" maxlength="180" placeholder="e.g. calm, ocean, resilient">
-        <button class="button button-primary" id="generate-button" type="submit">
-          <span>Create my Japanese name</span><span aria-hidden="true">↗</span>
-        </button>
-        <p class="microcopy">A thoughtful interpretation, made just for you. Free to create.</p>
-      </form>
-      <p class="status" id="status" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="result-section hidden" id="result-section" aria-live="polite">
-      <div class="section-heading">
-        <p class="eyebrow">YOUR PERSONAL KANJI</p>
-        <h2 id="result-name" class="kanji-title">光海</h2>
-        <p class="reading" id="result-reading">Kōkai</p>
-      </div>
-
-      <div class="meaning-card panel">
-        <h3>The meaning within</h3>
-        <div id="meaning-list" class="meaning-list"></div>
-      </div>
-
-      <div class="motto-card">
-        <p class="eyebrow">A MOTTO TO CARRY WITH YOU</p>
-        <p id="motto-ja" class="motto-ja"></p>
-        <p id="motto-en" class="motto-en"></p>
-      </div>
-
-      <div class="bio-card panel">
-        <div class="card-topline">
-          <h3>Your SNS bio</h3>
-          <button class="text-button" id="copy-bio" type="button">Copy bio</button>
-        </div>
-        <p id="bio-text" class="bio-text"></p>
-        <button class="button button-outline" id="share-x" type="button">Share on X ↗</button>
-      </div>
-
-      <div class="unlock-card">
-        <div class="launch-badge">LAUNCH SPECIAL <s>$7.99</s></div>
-        <p class="eyebrow">TAKE YOUR NAME WITH YOU</p>
-        <h2>Turn your Kanji into art.</h2>
-        <p class="unlock-copy">A high-resolution, Shodō-inspired artwork for your phone wallpaper and social avatar.</p>
-        <a class="button button-primary payment-button" id="payment-link" href="#" target="_blank" rel="noopener">
-          Unlock High-Res Kanji Art &amp; Wallpaper — $3.99
-        </a>
-        <p class="microcopy">One-time payment • Instant download</p>
-      </div>
-    </section>
-
-    <section class="art-section hidden" id="art-section">
-      <div class="section-heading">
-        <p class="eyebrow">YOUR PERSONAL ARTWORK</p>
-        <h2>Your name, in ink.</h2>
-        <p class="hero-copy">A quiet piece of Japan-inspired art, created to keep.</p>
-      </div>
-      <div class="art-controls" role="group" aria-label="Artwork format">
-        <button class="format-button active" data-format="avatar" type="button">Square avatar</button>
-        <button class="format-button" data-format="wallpaper" type="button">Phone wallpaper</button>
-      </div>
-      <div class="canvas-wrap">
-        <canvas id="art-canvas" width="1080" height="1080" aria-label="Your Kanji artwork"></canvas>
-      </div>
-      <button class="button button-primary download-button" id="download-art" type="button">Download PNG ↓</button>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <p class="footer-kanji">書</p>
-    <p>Inspired by the quiet beauty of Japanese calligraphy and sumi ink.</p>
-    <p class="heritage-note">A contemporary creative interpretation. Shodō itself is not represented here as a UNESCO-listed element.</p>
-    <p class="copyright">© <span id="year"></span> BABEL SENSE</p>
-    <button class="legal-trigger" id="open-legal" type="button">Legal Notice (Specified Commercial Transactions Act)</button>
-  </footer>
-
-  <dialog class="legal-dialog" id="legal-dialog" aria-labelledby="legal-title">
-    <div class="legal-modal-inner">
-      <div class="legal-modal-header">
-        <h2 id="legal-title">Legal Notice (Specified Commercial Transactions Act)</h2>
-        <button class="legal-close" id="close-legal" type="button" aria-label="Close legal notice">Close</button>
-      </div>
-      <dl class="legal-list">
-        <div>
-          <dt>Seller / Merchant</dt>
-          <dd>YASUHIRO MATSUURA</dd>
-        </div>
-        <div>
-          <dt>Brand</dt>
-          <dd>BABEL SENSE / YG AI COMPANY</dd>
-        </div>
-        <div>
-          <dt>Address</dt>
-          <dd>Disclosed without delay upon request via email.</dd>
-        </div>
-        <div>
-          <dt>Phone Number</dt>
-          <dd>Disclosed without delay upon request via email.</dd>
-        </div>
-        <div>
-          <dt>Contact Email</dt>
-          <dd>yg.aicompany@proton.me</dd>
-        </div>
-        <div>
-          <dt>Price</dt>
-          <dd>$3.99 USD per digital calligraphy artwork generation and download.</dd>
-        </div>
-        <div>
-          <dt>Additional Fees</dt>
-          <dd>Internet connection fees, mobile data charges, and any card issuer or currency conversion fees are borne by the customer.</dd>
-        </div>
-        <div>
-          <dt>Payment Method &amp; Timing</dt>
-          <dd>Credit/debit card payments processed securely via Stripe. Payment is confirmed immediately upon checkout completion.</dd>
-        </div>
-        <div>
-          <dt>Delivery Timing</dt>
-          <dd>Digital artwork becomes available for viewing and PNG download immediately on the page after payment confirmation.</dd>
-        </div>
-        <div>
-          <dt>Returns, Cancellations &amp; Refunds</dt>
-          <dd>Due to the nature of digital content and custom-generated artwork, completed purchases are non-refundable and non-cancellable. If a technical error prevents delivery of your artwork, please contact us by email.</dd>
-        </div>
-      </dl>
+  <!-- ② 画面の操作パーツ（入力欄・セレクト・ダウンロードボタン）を入れる場所 -->
+  <div class="panel">
+    <div>
+      <label>Kanji Name (表示する漢字 ※2〜4文字推奨)</label>
+      <input id="kanjiInput" type="text" value="玲光" />
     </div>
-  </dialog>
 
-  <script src="app.js" defer></script>
+    <div>
+      <label>English Meaning (下の英語・任意)</label>
+      <input id="subtextInput" type="text" value="CLEAR LIGHT" />
+    </div>
+
+    <div>
+      <label>Brush / Font Style (書体を選ぶ)</label>
+      <select id="fontSelect">
+        <option value="yujiSyuku">Bold Brush (力強い毛筆)</option>
+        <option value="yujiMai">Flowing Brush (流れる筆致)</option>
+        <option value="shipporiMincho">Classic Mincho (上品な古典)</option>
+        <option value="kaiseiTokumin">Artistic Serif (モダン書体)</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Paper / Background (紙・背景を選ぶ)</label>
+      <select id="paperSelect">
+        <option value="kinariWashi">Warm Washi (生成り和紙)</option>
+        <option value="pureWashi">Crisp Paper (白和紙)</option>
+        <option value="sumiSlate">Deep Charcoal (墨・チャコール紙)</option>
+        <option value="transparentPng">Transparent PNG (背景透過)</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Red Seal / Hanko (朱色の落款を選ぶ)</label>
+      <select id="sealSelect">
+        <option value="singleLight">Single Vermilion (朱文・1文字「雅」)</option>
+        <option value="doubleVertical">Classic Pair (朱文・縦二文字「雅印」)</option>
+        <option value="hakubunSingle">Reverse White-in-Red (白文「心」)</option>
+        <option value="roundSeal">Round Stamp (丸印「光」)</option>
+        <option value="none">No Seal (落款なし)</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Seal Position (落款の位置)</label>
+      <select id="sealPosSelect">
+        <option value="bottomRight">Bottom Right (右下)</option>
+        <option value="bottomLeft">Bottom Left (左下)</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Aspect Ratio (サイズ比率)</label>
+      <select id="sizeSelect">
+        <option value="square">1:1 Square (1080x1080)</option>
+        <option value="wallpaper">9:16 Wallpaper (1080x1920)</option>
+      </select>
+    </div>
+
+    <button id="downloadBtn" type="button">Download PNG</button>
+  </div>
+
+  <!-- ③ 実際に絵が描かれるキャンバス -->
+  <div class="preview-box">
+    <canvas id="shodoCanvas" width="1080" height="1080"></canvas>
+  </div>
+
+  <!-- ④ 描画ロジック（JavaScript）を入れる場所 -->
   <script>
-    (function () {
-      const dialog = document.getElementById("legal-dialog");
-      const openBtn = document.getElementById("open-legal");
-      const closeBtn = document.getElementById("close-legal");
-      if (!dialog || !openBtn || !closeBtn) return;
-      openBtn.addEventListener("click", () => dialog.showModal());
-      closeBtn.addEventListener("click", () => dialog.close());
-      dialog.addEventListener("click", (e) => {
-        if (e.target === dialog) dialog.close();
-      });
-    })();
-  </script>
-</body>
-</html>
+    const FONT_OPTIONS = {
+      yujiSyuku: { fontFamily: '"Yuji Syuku", serif', fontWeight: "400" },
+      yujiMai: { fontFamily: '"Yuji Mai", serif', fontWeight: "400" },
+      shipporiMincho: { fontFamily: '"Shippori Mincho", serif', fontWeight: "800" },
+      kaiseiTokumin: { fontFamily: '"Kaisei Tokumin", serif', fontWeight: "800" },
+    };
+
+    const PAPER_OPTIONS = {
+      kinariWashi: {
+        transparent: false,
+        baseColor: "#F4EFE6",
+        inkColor: "#161616",
+        subtextColor: "rgba(35, 32, 28, 0.65)",
+      },
+      pureWashi: {
+        transparent: false,
+        baseColor: "#FAF8F5",
+        inkColor: "#141414",
+        subtextColor: "rgba(30, 30, 30, 0.60)",
+      },
+      sumiSlate: {
+        transparent: false,
+        baseColor: "#1E1D1B",
+        inkColor: "#F3EFE6",
+        subtextColor: "rgba(243, 239, 230, 0.70)",
+      },
+      transparentPng: {
+        transparent: true,
+        baseColor: "#F4EFE6",
+        inkColor: "#141414",
+        subtextColor: "#222222",
