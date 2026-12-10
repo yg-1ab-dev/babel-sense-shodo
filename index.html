@@ -3,169 +3,154 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BABEL SENSE SHODO - Customizer Test</title>
+  <title>BABEL SENSE — Your Story, Written in Kanji</title>
 
-  <!-- ① 書体（フォント）を読み込む場所：ここは <head> の中に入れる -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@700;800&family=Shippori+Mincho:wght@600;800&family=Yuji+Mai&family=Yuji+Syuku&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kaisei+Tokumin:wght@700;800&family=Shippori+Mincho:wght@400;500;600;700;800&family=Yuji+Mai&family=Yuji+Syuku&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Cloudflare Web Analytics（トークンができたら下のコメントを外して YOUR_CF_TOKEN を書き換える）
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_CF_TOKEN"}'></script>
+  -->
 
   <style>
-    body {
-      font-family: sans-serif;
-      background: #141414;
-      color: #f5f5f5;
-      margin: 0;
-      padding: 24px;
+    .customizer-box {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(28, 27, 25, 0.12);
       display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 24px;
+      gap: 0.85rem;
+      text-align: left;
     }
-    @media (max-width: 820px) {
-      body { grid-template-columns: 1fr; }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
     }
-    .panel {
-      background: #1f1f1f;
-      border-radius: 12px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    @media (max-width: 640px) {
+      .customizer-grid {
+        grid-template-columns: 1fr;
+      }
     }
-    label { font-size: 13px; color: #bbb; display: block; margin-bottom: 4px; }
-    input, select, button {
+    .customizer-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .customizer-field select,
+    .customizer-field input[type="text"] {
       width: 100%;
-      padding: 10px;
+      padding: 0.55rem 0.7rem;
       border-radius: 8px;
-      border: 1px solid #3a3a3a;
-      background: #2a2a2a;
-      color: #fff;
-      font-size: 14px;
+      border: 1px solid rgba(28, 27, 25, 0.22);
+      background: rgba(255, 255, 255, 0.85);
+      color: #1C1B19;
+      font-size: 0.9rem;
       box-sizing: border-box;
     }
-    button {
-      background: #c83228;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:hover { opacity: 0.9; }
-    .preview-box {
-      background: repeating-conic-gradient(#2a2a2a 0% 25%, #1b1b1b 0% 50%) 50% / 24px 24px;
+    .result-card {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
       border-radius: 12px;
-      padding: 20px;
+      border: 1px solid rgba(28, 27, 25, 0.14);
+      background: rgba(255, 255, 255, 0.65);
+    }
+    .result-meta {
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+    .result-kanji-line {
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0.2rem 0;
+    }
+    .result-meaning {
+      margin: 0.25rem 0;
+      font-size: 0.95rem;
+    }
+    .result-motto {
+      margin: 0.25rem 0 0;
+      font-size: 0.88rem;
+      font-style: italic;
+      opacity: 0.8;
+    }
+    .canvas-stage {
+      background: repeating-conic-gradient(rgba(0,0,0,0.08) 0% 25%, rgba(0,0,0,0.02) 0% 50%) 50% / 20px 20px;
+      border-radius: 10px;
+      padding: 1rem;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 420px;
     }
-    canvas {
+    #shodo-canvas {
       max-width: 100%;
-      max-height: 75vh;
+      max-height: 460px;
       height: auto;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      border-radius: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
     }
-  </style>
-</head>
-<body>
-
-  <!-- ② 画面の操作パーツ（入力欄・セレクト・ダウンロードボタン）を入れる場所 -->
-  <div class="panel">
-    <div>
-      <label>Kanji Name (表示する漢字 ※2〜4文字推奨)</label>
-      <input id="kanjiInput" type="text" value="玲光" />
-    </div>
-
-    <div>
-      <label>English Meaning (下の英語・任意)</label>
-      <input id="subtextInput" type="text" value="CLEAR LIGHT" />
-    </div>
-
-    <div>
-      <label>Brush / Font Style (書体を選ぶ)</label>
-      <select id="fontSelect">
-        <option value="yujiSyuku">Bold Brush (力強い毛筆)</option>
-        <option value="yujiMai">Flowing Brush (流れる筆致)</option>
-        <option value="shipporiMincho">Classic Mincho (上品な古典)</option>
-        <option value="kaiseiTokumin">Artistic Serif (モダン書体)</option>
-      </select>
-    </div>
-
-    <div>
-      <label>Paper / Background (紙・背景を選ぶ)</label>
-      <select id="paperSelect">
-        <option value="kinariWashi">Warm Washi (生成り和紙)</option>
-        <option value="pureWashi">Crisp Paper (白和紙)</option>
-        <option value="sumiSlate">Deep Charcoal (墨・チャコール紙)</option>
-        <option value="transparentPng">Transparent PNG (背景透過)</option>
-      </select>
-    </div>
-
-    <div>
-      <label>Red Seal / Hanko (朱色の落款を選ぶ)</label>
-      <select id="sealSelect">
-        <option value="singleLight">Single Vermilion (朱文・1文字「雅」)</option>
-        <option value="doubleVertical">Classic Pair (朱文・縦二文字「雅印」)</option>
-        <option value="hakubunSingle">Reverse White-in-Red (白文「心」)</option>
-        <option value="roundSeal">Round Stamp (丸印「光」)</option>
-        <option value="none">No Seal (落款なし)</option>
-      </select>
-    </div>
-
-    <div>
-      <label>Seal Position (落款の位置)</label>
-      <select id="sealPosSelect">
-        <option value="bottomRight">Bottom Right (右下)</option>
-        <option value="bottomLeft">Bottom Left (左下)</option>
-      </select>
-    </div>
-
-    <div>
-      <label>Aspect Ratio (サイズ比率)</label>
-      <select id="sizeSelect">
-        <option value="square">1:1 Square (1080x1080)</option>
-        <option value="wallpaper">9:16 Wallpaper (1080x1920)</option>
-      </select>
-    </div>
-
-    <button id="downloadBtn" type="button">Download PNG</button>
-  </div>
-
-  <!-- ③ 実際に絵が描かれるキャンバス -->
-  <div class="preview-box">
-    <canvas id="shodoCanvas" width="1080" height="1080"></canvas>
-  </div>
-
-  <!-- ④ 描画ロジック（JavaScript）を入れる場所 -->
-  <script>
-    const FONT_OPTIONS = {
-      yujiSyuku: { fontFamily: '"Yuji Syuku", serif', fontWeight: "400" },
-      yujiMai: { fontFamily: '"Yuji Mai", serif', fontWeight: "400" },
-      shipporiMincho: { fontFamily: '"Shippori Mincho", serif', fontWeight: "800" },
-      kaiseiTokumin: { fontFamily: '"Kaisei Tokumin", serif', fontWeight: "800" },
-    };
-
-    const PAPER_OPTIONS = {
-      kinariWashi: {
-        transparent: false,
-        baseColor: "#F4EFE6",
-        inkColor: "#161616",
-        subtextColor: "rgba(35, 32, 28, 0.65)",
-      },
-      pureWashi: {
-        transparent: false,
-        baseColor: "#FAF8F5",
-        inkColor: "#141414",
-        subtextColor: "rgba(30, 30, 30, 0.60)",
-      },
-      sumiSlate: {
-        transparent: false,
-        baseColor: "#1E1D1B",
-        inkColor: "#F3EFE6",
-        subtextColor: "rgba(243, 239, 230, 0.70)",
-      },
-      transparentPng: {
-        transparent: true,
-        baseColor: "#F4EFE6",
-        inkColor: "#141414",
-        subtextColor: "#222222",
+    .action-row {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .legal-trigger {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      opacity: 0.78;
+      margin-top: 0.5rem;
+      padding: 0.25rem 0.5rem;
+    }
+    .legal-trigger:hover {
+      opacity: 1;
+    }
+    .legal-dialog {
+      border: 1px solid rgba(28, 27, 25, 0.14);
+      border-radius: 14px;
+      background: #FAF8F5;
+      color: #1C1B19;
+      max-width: 620px;
+      width: calc(100% - 2rem);
+      padding: 0;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
+    }
+    .legal-dialog::backdrop {
+      background: rgba(28, 27, 25, 0.48);
+      backdrop-filter: blur(2px);
+    }
+    .legal-modal-inner {
+      padding: 1.5rem 1.75rem 1.75rem;
+      text-align: left;
+    }
+    .legal-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(28, 27, 25, 0.1);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .legal-modal-header h2 {
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.25rem;
+      margin: 0;
+      line-height: 1.35;
+    }
+    .legal-close {
+      background: none;
+      border: 1px solid rgba(28, 27, 25, 0.18);
+      border-radius: 8px;
+      color: #1C1B19;
+      font-
