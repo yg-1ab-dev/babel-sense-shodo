@@ -18,6 +18,7 @@
       --bs-muted: #6E6A63;
       --bs-accent: #425C4D;
       --bs-border: rgba(28, 27, 25, 0.12);
+      --bs-brush-cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M25.8 3.2c1.1-1.1 2.9-1.1 3.9 0 1.1 1.1 1.1 2.9 0 3.9L19.5 17.3l-3.9-3.9L25.8 3.2z' fill='%23425C4D'/><path d='M15.1 13.9l3.9 3.9-2.2 2.2c-1.8 1.8-3.4 2.7-5.6 3.2-2.2.5-4.3 1.4-6.1 3.2-.6.6-1.4 1.3-1.9 1.6.4-.8 1-2.1 1.7-3.3 1.3-2.3 2.5-4.4 4.4-6.3l6-4.5z' fill='%23161616'/><circle cx='3.2' cy='28.8' r='1.6' fill='%23161616'/></svg>") 3 29, auto;
     }
     html, body {
       margin: 0;
@@ -226,7 +227,7 @@
       border-radius: 6px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
       touch-action: none;
-      cursor: crosshair;
+      cursor: var(--bs-brush-cursor);
       -webkit-touch-callout: none;
     }
     .bs-guide-note {
@@ -624,6 +625,8 @@
       }
 
       let showGuide = true;
+
+      // 各点: { x, y, r, vx, vy, speed }
       let strokes = [];
       let currentStroke = null;
       let isDrawing = false;
@@ -656,14 +659,11 @@
 
       if (STRIPE_PAYMENT_LINK) {
         stripeLink.setAttribute("href", STRIPE_PAYMENT_LINK);
-      }
-
-      stripeLink.addEventListener("click", (e) => {
-        if (!STRIPE_PAYMENT_LINK) {
+      } else {
+        stripeLink.addEventListener("click", (e) => {
           e.preventDefault();
-          alert("STRIPE_PAYMENT_LINK に Stripe Payment Link のURLを設定すると課金入力画面へ遷移します。テスト確認したい場合はURL末尾に ?dev=1 を付けてください。");
-        }
-      });
+        });
+      }
 
       previewUnlockBtn.addEventListener("click", () => {
         isPaidUnlocked = true;
@@ -794,33 +794,124 @@
         ctx.restore();
       }
 
+      // 書道の「起筆・送筆・トメ・ハネ・ハライ」を表現するリボン描画
       function drawBrushStrokes(ctx, w, h, allStrokes, inkColor) {
         const minSide = Math.min(w, h);
         ctx.save();
         ctx.fillStyle = inkColor;
         ctx.strokeStyle = inkColor;
-        ctx.lineCap = "round";
         ctx.lineJoin = "round";
+        ctx.lineCap = "round";
 
-        allStrokes.forEach((stroke) => {
-          if (!stroke || !stroke.length) return;
-          if (stroke.length === 1) {
-            const p = stroke[0];
+        allStrokes.forEach((rawStroke) => {
+          if (!rawStroke || !rawStroke.length) return;
+
+          // 中間補間を入れてカクつきやボタボタ感をなくす
+          const pts = [];
+          for (let i = 0; i < rawStroke.length; i++) {
+            const p = rawStroke[i];
+            if (!pts.length) {
+              pts.push({ ...p });
+              continue;
+            }
+            const prev = pts[pts.length - 1];
+            const dist = Math.hypot(p.x - prev.x, p.y - prev.y);
+            const steps = Math.max(1, Math.min(8, Math.floor(dist / 0.008)));
+            for (let s = 1; s <= steps; s++) {
+              const t = s / steps;
+              pts.push({
+                x: prev.x + (p.x - prev.x) * t,
+                y: prev.y + (p.y - prev.y) * t,
+                r: prev.r + (p.r - prev.r) * t,
+                vx: p.vx || 0,
+                vy: p.vy || 0,
+              });
+            }
+          }
+
+          if (pts.length === 1) {
+            const p = pts[0];
             ctx.beginPath();
-            ctx.arc(p.x * w, p.y * h, p.r * minSide, 0, Math.PI * 2);
+            ctx.arc(p.x * w, p.y * h, p.r * minSide * 0.85, 0, Math.PI * 2);
             ctx.fill();
             return;
           }
-          for (let i = 1; i < stroke.length; i++) {
-            const prev = stroke[i - 1];
-            const curr = stroke[i];
-            ctx.lineWidth = Math.max(4, curr.r * minSide * 2);
+
+          const n = pts.length;
+          const leftSide = [];
+          const rightSide = [];
+
+          for (let i = 0; i < n; i++) {
+            const curr = pts[i];
+            const prev = pts[Math.max(0, i - 1)];
+            const next = pts[Math.min(n - 1, i + 1)];
+            const dx = next.x - prev.x;
+            const dy = next.y - prev.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len;
+            const ny = dx / len;
+
+            // 起筆（入り）と終筆（トメ・ハライ・ハネ）の穂先テーパー
+            const t = i / Math.max(1, n - 1);
+            let taper = 1.0;
+
+            // 入り（最初の15%）：筆を下ろしてふっくら広がる起筆
+            if (t < 0.15) {
+              taper *= 0.45 + 0.55 * (t / 0.15);
+            }
+
+            // 終筆（最後の22%）：速い抜き（ハライ・ハネ）は鋭く細くなり、遅い止まりは丸くトメる
+            if (t > 0.78) {
+              const endRatio = (t - 0.78) / 0.22; // 0..1
+              const endSpeed = Math.hypot(curr.vx || 0, curr.vy || 0);
+              if (endSpeed > 0.0012) {
+                // ハライ・ハネ：先端に向かってスーッと細くなる
+                taper *= Math.max(0.08, 1.0 - endRatio * 0.92);
+              } else {
+                // トメ：丸みを帯びて落ち着く
+                taper *= 1.0 - endRatio * 0.25;
+              }
+            }
+
+            const halfWidth = Math.max(1.5, curr.r * minSide * taper);
+            const px = curr.x * w;
+            const py = curr.y * h;
+
+            leftSide.push({ x: px + nx * halfWidth, y: py + ny * halfWidth });
+            rightSide.push({ x: px - nx * halfWidth, y: py - ny * halfWidth });
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(leftSide[0].x, leftSide[0].y);
+          for (let i = 1; i < leftSide.length; i++) {
+            ctx.lineTo(leftSide[i].x, leftSide[i].y);
+          }
+
+          // 終端のキャップ（ハライなら鋭く、トメなら丸く）
+          const lastPt = pts[n - 1];
+          const lastSpeed = Math.hypot(lastPt.vx || 0, lastPt.vy || 0);
+          if (lastSpeed > 0.0012) {
+            const dirLen = Math.hypot(lastPt.vx, lastPt.vy) || 1;
+            const tipX = lastPt.x * w + (lastPt.vx / dirLen) * minSide * 0.018;
+            const tipY = lastPt.y * h + (lastPt.vy / dirLen) * minSide * 0.018;
+            ctx.lineTo(tipX, tipY);
+          }
+
+          for (let i = rightSide.length - 1; i >= 0; i--) {
+            ctx.lineTo(rightSide[i].x, rightSide[i].y);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // 終端がゆっくり止まった場合（トメ）に丸い穂先を足す
+          if (lastSpeed <= 0.0012) {
+            const endR = Math.max(2, pts[n - 1].r * minSide * 0.75);
             ctx.beginPath();
-            ctx.moveTo(prev.x * w, prev.y * h);
-            ctx.lineTo(curr.x * w, curr.y * h);
-            ctx.stroke();
+            ctx.arc(lastPt.x * w, lastPt.y * h, endR, 0, Math.PI * 2);
+            ctx.fill();
           }
         });
+
         ctx.restore();
       }
 
@@ -951,8 +1042,9 @@
         e.preventDefault();
         isDrawing = true;
         const pt = getNormPoint(e);
-        lastPoint = { ...pt, time: performance.now() };
-        currentStroke = [{ x: pt.x, y: pt.y, r: 0.016 }];
+        const now = performance.now();
+        lastPoint = { x: pt.x, y: pt.y, time: now, r: 0.013 };
+        currentStroke = [{ x: pt.x, y: pt.y, r: 0.013, vx: 0, vy: 0 }];
         renderCanvas();
       }
 
@@ -961,16 +1053,26 @@
         e.preventDefault();
         const pt = getNormPoint(e);
         const now = performance.now();
-        let radius = 0.016;
+
+        let vx = 0;
+        let vy = 0;
+        let targetR = 0.013;
+
         if (lastPoint) {
           const dx = pt.x - lastPoint.x;
           const dy = pt.y - lastPoint.y;
           const dt = Math.max(8, now - lastPoint.time);
-          const speed = Math.hypot(dx, dy) / dt;
-          radius = Math.max(0.008, Math.min(0.024, 0.022 - speed * 14));
+          vx = dx / dt;
+          vy = dy / dt;
+          const speed = Math.hypot(vx, vy);
+          // ゆっくり動かすと太く（最大0.019）、速く動かすと細く（最小0.0055）
+          const rawR = Math.max(0.0055, Math.min(0.019, 0.0175 - speed * 11));
+          // 急激な太さ変化を抑えてボタボタ感を防止
+          targetR = lastPoint.r * 0.65 + rawR * 0.35;
         }
-        lastPoint = { x: pt.x, y: pt.y, time: now };
-        currentStroke.push({ x: pt.x, y: pt.y, r: radius });
+
+        lastPoint = { x: pt.x, y: pt.y, time: now, r: targetR };
+        currentStroke.push({ x: pt.x, y: pt.y, r: targetR, vx, vy });
         renderCanvas();
       }
 
