@@ -229,6 +229,12 @@
       cursor: crosshair;
       -webkit-touch-callout: none;
     }
+    .bs-guide-note {
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      color: var(--bs-muted);
+      line-height: 1.5;
+    }
     .bs-paid-section {
       margin-top: 18px;
       padding: 18px;
@@ -302,7 +308,7 @@
       padding: 2px 4px;
     }
     .bs-dl-btn {
-      margin-top: 16px;
+      margin-top: 14px;
       width: 100%;
       padding: 13px 18px;
       border-radius: 8px;
@@ -452,6 +458,10 @@
           <canvas id="shodo-canvas" width="1080" height="1080"></canvas>
         </div>
 
+        <p class="bs-guide-note">
+          Tip: Turn <strong>Guide: OFF</strong> before saving if you do not want the faint guide characters included in your artwork.
+        </p>
+
         <div class="bs-paid-section">
           <div class="bs-paid-header">
             <p class="bs-paid-title">Keepsake Finishing &amp; Wallpaper / Avatar Save</p>
@@ -526,6 +536,9 @@
         <button class="bs-dl-btn" id="download-png-btn" type="button" disabled>
           Save Keepsake Artwork ($3.99 Pack)
         </button>
+        <p class="bs-guide-note" style="text-align:center;">
+          Remember to set <strong>Guide: OFF</strong> before saving if you want a clean canvas without guide characters.
+        </p>
       </div>
     </section>
 
@@ -559,7 +572,7 @@
 
   <script>
     try {
-      // Stripe Payment Link ができたら下の URL を差し替える
+      // Stripe Payment Link URL（発行済みのURLを入れるとそのまま決済ページへ飛びます）
       const STRIPE_PAYMENT_LINK = "";
 
       const yearEl = document.getElementById("year");
@@ -589,7 +602,6 @@
       let isPaidUnlocked = params.get("unlocked") === "1" || window.localStorage.getItem("bs_shodo_paid") === "1";
       let showGuide = true;
 
-      //  strokes: Array of stroke arrays [{x, y, r}, ...] in normalized 0..1 coordinates
       let strokes = [];
       let currentStroke = null;
       let isDrawing = false;
@@ -619,12 +631,18 @@
         renderCanvas();
       }
 
+      if (STRIPE_PAYMENT_LINK) {
+        stripeLink.setAttribute("href", STRIPE_PAYMENT_LINK);
+      }
+
       stripeLink.addEventListener("click", (e) => {
         if (!STRIPE_PAYMENT_LINK) {
           e.preventDefault();
-          alert("Stripe Payment Link を設定すると決済ページへ遷移します（テスト時は右の Preview unlocked state で確認できます）。");
-        } else {
-          stripeLink.setAttribute("href", STRIPE_PAYMENT_LINK);
+          // 未設定時は決済完了後のテスト状態にすぐ切り替えられるようにする
+          alert("STRIPE_PAYMENT_LINK に Stripe Checkout URL を設定すると決済ページへ遷移します。今はテスト用にアンロック状態を有効化できます（右の Preview unlocked state も利用可）。");
+          isPaidUnlocked = true;
+          window.localStorage.setItem("bs_shodo_paid", "1");
+          syncPaidUi();
         }
       });
 
@@ -634,7 +652,6 @@
         syncPaidUi();
       });
 
-      // 未購入時の右クリック・ドラッグ保存を軽く抑止
       [canvas, canvasWrap].forEach((el) => {
         if (!el) return;
         el.addEventListener("contextmenu", (e) => {
@@ -929,7 +946,6 @@
           const dy = pt.y - lastPoint.y;
           const dt = Math.max(8, now - lastPoint.time);
           const speed = Math.hypot(dx, dy) / dt;
-          // ゆっくり動かすと太く、速く動かすと細くなる筆感
           radius = Math.max(0.008, Math.min(0.024, 0.022 - speed * 14));
         }
         lastPoint = { x: pt.x, y: pt.y, time: now };
