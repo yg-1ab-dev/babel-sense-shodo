@@ -11,135 +11,282 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
+    :root {
+      --bs-bg: #F7F5F0;
+      --bs-surface: #FFFFFF;
+      --bs-ink: #1C1B19;
+      --bs-muted: #6E6A63;
+      --bs-accent: #425C4D;
+      --bs-border: rgba(28, 27, 25, 0.12);
+    }
     html, body {
-      display: block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
       margin: 0;
-      padding: 16px;
-      background: #F4EFE6;
-      color: #1C1B19;
+      padding: 0;
+      background: var(--bs-bg);
+      color: var(--bs-ink);
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    * { box-sizing: border-box; }
-    .bs-wrap {
-      max-width: 980px;
+    .bs-container {
+      max-width: 680px;
       margin: 0 auto;
+      padding: 48px 20px 64px;
+      text-align: center;
     }
-    .bs-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(28, 27, 25, 0.14);
-      margin-bottom: 20px;
-    }
-    .bs-brand {
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      font-size: 1.1rem;
+    .bs-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--bs-muted);
+      margin: 0 0 14px;
     }
     .bs-hero h1 {
       font-family: "Shippori Mincho", serif;
-      font-size: clamp(1.8rem, 4vw, 2.8rem);
-      line-height: 1.2;
-      margin: 8px 0;
+      font-weight: 500;
+      font-size: clamp(2.2rem, 6vw, 3.4rem);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--bs-ink);
     }
-    .bs-panel {
-      background: #FAF8F5;
-      border: 1px solid rgba(28, 27, 25, 0.14);
-      border-radius: 14px;
-      padding: 20px;
-      margin-top: 16px;
+    .bs-hero h1 em {
+      font-style: normal;
+      color: var(--bs-accent);
+      display: block;
     }
-    .bs-form-grid {
+    .bs-hero-copy {
+      margin: 18px auto 24px;
+      max-width: 460px;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--bs-muted);
+    }
+    .bs-divider {
+      width: 120px;
+      height: 1px;
+      background: var(--bs-border);
+      margin: 0 auto 28px;
+      position: relative;
+    }
+    .bs-divider::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 10px;
+      height: 4px;
+      border-radius: 999px;
+      background: #9A958C;
+      transform: translate(-50%, -50%);
+    }
+    .bs-card {
+      background: var(--bs-surface);
+      border: 1px solid var(--bs-border);
+      border-radius: 12px;
+      padding: 28px;
+      text-align: left;
+      box-shadow: 0 8px 28px rgba(28, 27, 25, 0.04);
+    }
+    .bs-group {
+      margin-bottom: 18px;
+    }
+    .bs-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 7px;
+      font-size: 0.85rem;
+    }
+    .bs-label-row label {
+      font-weight: 600;
+      color: var(--bs-ink);
+    }
+    .bs-hint {
+      font-size: 0.78rem;
+      color: var(--bs-muted);
+    }
+    .bs-card input,
+    .bs-card select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(28, 27, 25, 0.16);
+      background: #FCFBF9;
+      color: var(--bs-ink);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .bs-card input:focus,
+    .bs-card select:focus {
+      outline: none;
+      border-color: var(--bs-accent);
+    }
+    .bs-paid-section {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(28, 27, 25, 0.12);
+      background: #FAF9F6;
+    }
+    .bs-paid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .bs-paid-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--bs-ink);
+      margin: 0;
+    }
+    .bs-paid-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(66, 92, 77, 0.12);
+      color: var(--bs-accent);
+    }
+    .bs-paid-badge.unlocked {
+      background: rgba(200, 50, 40, 0.12);
+      color: #A82820;
+    }
+    .bs-options-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
-    @media (max-width: 680px) {
-      .bs-form-grid { grid-template-columns: 1fr; }
+    .bs-locked-overlay {
+      opacity: 0.62;
     }
-    .bs-field label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 4px;
+    .bs-unlock-bar {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
     }
-    .bs-field input,
-    .bs-field select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(28, 27, 25, 0.22);
-      background: #fff;
-      color: #1C1B19;
-      font-size: 0.95rem;
-    }
-    .bs-btn {
+    .bs-stripe-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 12px 18px;
-      border-radius: 10px;
+      padding: 10px 16px;
+      border-radius: 8px;
       border: none;
       background: #C83228;
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.95rem;
+      color: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
       cursor: pointer;
     }
-    .bs-btn:hover { opacity: 0.92; }
-    .bs-result {
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(28, 27, 25, 0.12);
+    .bs-stripe-btn:hover { opacity: 0.92; }
+    .bs-dev-toggle {
+      background: none;
+      border: none;
+      color: var(--bs-muted);
+      font-size: 0.76rem;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
     }
-    .bs-kanji-title {
+    @media (max-width: 560px) {
+      .bs-card { padding: 20px; }
+      .bs-options-grid { grid-template-columns: 1fr; }
+    }
+    .bs-submit {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--bs-accent);
+      color: #FFFFFF;
+      font-size: 0.96rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .bs-submit:hover { opacity: 0.94; }
+    .bs-caption {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--bs-muted);
+    }
+    .bs-result {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--bs-border);
+      text-align: center;
+    }
+    .bs-result-kanji {
       font-family: "Shippori Mincho", serif;
-      font-size: 1.6rem;
-      font-weight: 700;
+      font-size: 1.55rem;
+      font-weight: 600;
       margin: 0 0 6px;
     }
-    .bs-stage {
-      margin: 14px 0;
-      padding: 16px;
-      border-radius: 12px;
-      background: repeating-conic-gradient(rgba(0,0,0,0.08) 0% 25%, rgba(0,0,0,0.02) 0% 50%) 50% / 20px 20px;
+    .bs-result-meaning {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--bs-ink);
+    }
+    .bs-result-motto {
+      margin: 0 0 16px;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--bs-muted);
+    }
+    .bs-canvas-wrap {
+      background: repeating-conic-gradient(rgba(28,27,25,0.07) 0% 25%, rgba(28,27,25,0.02) 0% 50%) 50% / 20px 20px;
+      border-radius: 10px;
+      padding: 14px;
       display: flex;
       justify-content: center;
       align-items: center;
     }
     #shodo-canvas {
       max-width: 100%;
-      max-height: 440px;
+      max-height: 420px;
       height: auto;
       border-radius: 6px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     }
+    .bs-dl-btn {
+      margin-top: 14px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid rgba(28, 27, 25, 0.18);
+      background: #FFFFFF;
+      color: var(--bs-ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bs-dl-btn:hover { background: #F3F1EC; }
     .bs-footer {
-      margin-top: 28px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(28, 27, 25, 0.12);
-      font-size: 0.85rem;
-      color: rgba(28, 27, 25, 0.75);
-      line-height: 1.6;
+      margin-top: 40px;
+      font-size: 0.8rem;
+      color: var(--bs-muted);
+      line-height: 1.65;
     }
     .legal-trigger {
       background: none;
       border: none;
       color: inherit;
       font: inherit;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       text-decoration: underline;
       text-underline-offset: 3px;
       cursor: pointer;
-      padding: 4px 0;
+      opacity: 0.82;
       margin-top: 6px;
-      display: inline-block;
+      padding: 4px;
     }
     .legal-dialog {
       border: 1px solid rgba(28, 27, 25, 0.14);
@@ -152,17 +299,18 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
     }
     .legal-dialog::backdrop {
-      background: rgba(28, 27, 25, 0.48);
+      background: rgba(28, 27, 25, 0.45);
     }
     .legal-modal-inner {
       padding: 24px;
+      text-align: left;
     }
     .legal-modal-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      border-bottom: 1px solid rgba(28, 27, 25, 0.12);
+      border-bottom: 1px solid rgba(28, 27, 25, 0.1);
       padding-bottom: 12px;
       margin-bottom: 14px;
     }
@@ -173,7 +321,7 @@
     }
     .legal-close {
       background: #fff;
-      border: 1px solid rgba(28, 27, 25, 0.2);
+      border: 1px solid rgba(28, 27, 25, 0.18);
       border-radius: 8px;
       color: #1C1B19;
       padding: 4px 10px;
@@ -186,9 +334,9 @@
       font-size: 0.9rem;
     }
     .legal-list dt {
-      font-weight: 700;
+      font-weight: 600;
       font-size: 0.78rem;
-      opacity: 0.7;
+      opacity: 0.72;
     }
     .legal-list dd {
       margin: 2px 0 0;
@@ -196,35 +344,463 @@
   </style>
 </head>
 <body>
-  <div class="bs-wrap">
-    <header class="bs-header">
-      <div class="bs-brand">BABEL SENSE</div>
-      <div>A name with meaning.</div>
-    </header>
-
+  <div class="bs-container">
     <section class="bs-hero">
-      <div>YOUR STORY, WRITTEN IN KANJI</div>
-      <h1>A Japanese name<br><em>that feels like you.</em></h1>
-      <p>Discover a personal Kanji name, its meaning, and a motto inspired by your own story.</p>
+      <p class="bs-eyebrow">YOUR STORY, WRITTEN IN KANJI</p>
+      <h1>A Japanese name<em>that feels like you.</em></h1>
+      <p class="bs-hero-copy">Discover a personal Kanji name, its meaning, and a motto inspired by your own story.</p>
+      <div class="bs-divider" aria-hidden="true"></div>
     </section>
 
-    <section class="bs-panel">
+    <section class="bs-card">
       <form id="name-form">
-        <div class="bs-form-grid">
-          <div class="bs-field">
-            <label for="name">Your name (Required)</label>
-            <input id="name" name="name" type="text" maxlength="80" placeholder="e.g. Alex Morgan" value="Alex">
+        <div class="bs-group">
+          <div class="bs-label-row">
+            <label for="name">Your name</label>
+            <span class="bs-hint">Required</span>
           </div>
-          <div class="bs-field">
-            <label for="vibe">Your vibe (Optional)</label>
-            <input id="vibe" name="vibe" type="text" maxlength="180" placeholder="e.g. calm, ocean, resilient" value="calm">
+          <input id="name" name="name" type="text" maxlength="80" placeholder="e.g. Alex Morgan" required>
+        </div>
+
+        <div class="bs-group">
+          <div class="bs-label-row">
+            <label for="vibe">Your vibe</label>
+            <span class="bs-hint">Optional</span>
           </div>
-          <div class="bs-field">
-            <label for="kanji-override">Kanji Expression (2–4 chars)</label>
-            <input id="kanji-override" name="kanjiOverride" type="text" maxlength="8" value="玲光">
+          <input id="vibe" name="vibe" type="text" maxlength="180" placeholder="e.g. calm, ocean, resilient">
+        </div>
+
+        <div class="bs-paid-section">
+          <div class="bs-paid-header">
+            <p class="bs-paid-title">Custom Calligraphy &amp; Download Options</p>
+            <span class="bs-paid-badge" id="paid-status-badge">$3.99 Paid Pack</span>
           </div>
-          <div class="bs-field">
-            <label for="font-style">Brush / Font Style</label>
-            <select id="font-style">
-              <option value="yujiSyuku">Bold Brush (力強い毛筆)</option>
-              <option value="yuji
+
+          <div class="bs-options-grid bs-locked-overlay" id="paid-options-grid">
+            <div class="bs-group" style="margin-bottom:0;">
+              <div class="bs-label-row">
+                <label for="font-style">Brush style</label>
+              </div>
+              <select id="font-style" disabled>
+                <option value="yujiSyuku">Bold Brush</option>
+                <option value="yujiMai">Flowing Brush</option>
+                <option value="shipporiMincho">Classic Mincho</option>
+                <option value="kaiseiTokumin">Artistic Serif</option>
+              </select>
+            </div>
+
+            <div class="bs-group" style="margin-bottom:0;">
+              <div class="bs-label-row">
+                <label for="paper-style">Paper / Background</label>
+              </div>
+              <select id="paper-style" disabled>
+                <option value="kinariWashi">Warm Washi</option>
+                <option value="pureWashi">Crisp Paper</option>
+                <option value="sumiSlate">Deep Charcoal</option>
+                <option value="transparentPng">Transparent PNG</option>
+              </select>
+            </div>
+
+            <div class="bs-group" style="margin-bottom:0;">
+              <div class="bs-label-row">
+                <label for="seal-style">Red seal</label>
+              </div>
+              <select id="seal-style" disabled>
+                <option value="singleLight">Single Vermilion (雅)</option>
+                <option value="doubleVertical">Classic Pair (雅印)</option>
+                <option value="hakubunSingle">Reverse Red Seal (心)</option>
+                <option value="roundSeal">Round Stamp (光)</option>
+                <option value="none">No Seal</option>
+              </select>
+            </div>
+
+            <div class="bs-group" style="margin-bottom:0;">
+              <div class="bs-label-row">
+                <label for="seal-pos">Seal position</label>
+              </div>
+              <select id="seal-pos" disabled>
+                <option value="bottomRight">Bottom Right</option>
+                <option value="bottomLeft">Bottom Left</option>
+              </select>
+            </div>
+
+            <div class="bs-group" style="margin-bottom:0; grid-column: 1 / -1;">
+              <div class="bs-label-row">
+                <label for="aspect-ratio">Size / Format</label>
+              </div>
+              <select id="aspect-ratio" disabled>
+                <option value="square">1:1 Square (1080×1080)</option>
+                <option value="wallpaper">9:16 Wallpaper (1080×1920)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bs-unlock-bar" id="unlock-bar">
+            <a class="bs-stripe-btn" id="stripe-checkout-link" href="#stripe-checkout">Unlock Custom &amp; PNG ($3.99)</a>
+            <button class="bs-dev-toggle" id="preview-unlock-btn" type="button">Preview unlocked state</button>
+          </div>
+        </div>
+
+        <button class="bs-submit" id="generate-button" type="submit">
+          <span>Create my Japanese name</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+
+        <p class="bs-caption">A thoughtful interpretation, made just for you. Free to create.</p>
+      </form>
+
+      <div class="bs-result">
+        <p class="bs-result-kanji" id="display-kanji">玲光 — Clear Light</p>
+        <p class="bs-result-meaning" id="display-meaning">An artistic Kanji interpretation inspired by clarity and quiet radiance.</p>
+        <p class="bs-result-motto" id="display-motto">"Steady light cuts through ordinary days."</p>
+
+        <div class="bs-canvas-wrap">
+          <canvas id="shodo-canvas" width="1080" height="1080"></canvas>
+        </div>
+
+        <button class="bs-dl-btn" id="download-png-btn" type="button" disabled style="opacity:0.55; cursor:not-allowed;">
+          Download PNG ($3.99 Pack)
+        </button>
+      </div>
+    </section>
+
+    <footer class="bs-footer">
+      <p style="margin:0 0 4px;">© <span id="year">2026</span> BABEL SENSE</p>
+      <button class="legal-trigger" id="open-legal" type="button">Legal Notice (Specified Commercial Transactions Act)</button>
+    </footer>
+  </div>
+
+  <dialog class="legal-dialog" id="legal-dialog" aria-labelledby="legal-title">
+    <div class="legal-modal-inner">
+      <div class="legal-modal-header">
+        <h2 id="legal-title">Legal Notice (Specified Commercial Transactions Act)</h2>
+        <button class="legal-close" id="close-legal" type="button">Close</button>
+      </div>
+      <dl class="legal-list">
+        <div><dt>Seller / Merchant</dt><dd>YASUHIRO MATSUURA</dd></div>
+        <div><dt>Brand</dt><dd>BABEL SENSE / YG AI COMPANY</dd></div>
+        <div><dt>Person in Charge of Operations</dt><dd>Yasu</dd></div>
+        <div><dt>Address</dt><dd>Disclosed without delay upon request via email.</dd></div>
+        <div><dt>Phone Number</dt><dd>Disclosed without delay upon request via email.</dd></div>
+        <div><dt>Contact Email</dt><dd>yg.aicompany@proton.me</dd></div>
+        <div><dt>Price</dt><dd>$3.99 USD per digital calligraphy artwork generation and download.</dd></div>
+        <div><dt>Additional Fees</dt><dd>Internet connection fees, mobile data charges, and any card issuer or currency conversion fees are borne by the customer.</dd></div>
+        <div><dt>Payment Method &amp; Timing</dt><dd>Credit/debit card payments processed securely via Stripe. Payment is confirmed immediately upon checkout completion.</dd></div>
+        <div><dt>Delivery Timing</dt><dd>Digital artwork becomes available for viewing and PNG download immediately on the page after payment confirmation.</dd></div>
+        <div><dt>Returns, Cancellations &amp; Refunds</dt><dd>Due to the nature of digital content and custom-generated artwork, completed purchases are non-refundable and non-cancellable. If a technical error prevents delivery of your artwork, please contact us by email.</dd>
+      </dl>
+    </div>
+  </dialog>
+
+  <script>
+    try {
+      // Stripe Payment Link ができたら下の URL を差し替える
+      const STRIPE_PAYMENT_LINK = "";
+
+      const yearEl = document.getElementById("year");
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      const dialog = document.getElementById("legal-dialog");
+      const openBtn = document.getElementById("open-legal");
+      const closeBtn = document.getElementById("close-legal");
+      if (dialog && openBtn && closeBtn && typeof dialog.showModal === "function") {
+        openBtn.addEventListener("click", () => dialog.showModal());
+        closeBtn.addEventListener("click", () => dialog.close());
+        dialog.addEventListener("click", (e) => {
+          if (e.target === dialog) dialog.close();
+        });
+      }
+
+      const paidSelectIds = ["font-style", "paper-style", "seal-style", "seal-pos", "aspect-ratio"];
+      const paidGrid = document.getElementById("paid-options-grid");
+      const paidBadge = document.getElementById("paid-status-badge");
+      const unlockBar = document.getElementById("unlock-bar");
+      const dlBtn = document.getElementById("download-png-btn");
+      const stripeLink = document.getElementById("stripe-checkout-link");
+
+      const params = new URLSearchParams(window.location.search);
+      let isPaidUnlocked = params.get("unlocked") === "1" || window.localStorage.getItem("bs_shodo_paid") === "1";
+
+      function syncPaidUi() {
+        paidSelectIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = !isPaidUnlocked;
+        });
+
+        if (isPaidUnlocked) {
+          paidGrid.classList.remove("bs-locked-overlay");
+          paidBadge.textContent = "Unlocked";
+          paidBadge.classList.add("unlocked");
+          unlockBar.style.display = "none";
+          dlBtn.disabled = false;
+          dlBtn.style.opacity = "1";
+          dlBtn.style.cursor = "pointer";
+          dlBtn.textContent = "Download PNG";
+        } else {
+          paidGrid.classList.add("bs-locked-overlay");
+          paidBadge.textContent = "$3.99 Paid Pack";
+          paidBadge.classList.remove("unlocked");
+          unlockBar.style.display = "flex";
+          dlBtn.disabled = true;
+          dlBtn.style.opacity = "0.55";
+          dlBtn.style.cursor = "not-allowed";
+          dlBtn.textContent = "Download PNG ($3.99 Pack)";
+        }
+      }
+
+      stripeLink.addEventListener("click", (e) => {
+        if (!STRIPE_PAYMENT_LINK) {
+          e.preventDefault();
+          alert("Stripe Payment Link を設定すると決済ページへ遷移します（テスト時は右の Preview unlocked state で確認できます）。");
+        } else {
+          stripeLink.setAttribute("href", STRIPE_PAYMENT_LINK);
+        }
+      });
+
+      document.getElementById("preview-unlock-btn").addEventListener("click", () => {
+        isPaidUnlocked = true;
+        window.localStorage.setItem("bs_shodo_paid", "1");
+        syncPaidUi();
+      });
+
+      const FONT_MAP = {
+        yujiSyuku: { family: '"Yuji Syuku", serif', weight: "400" },
+        yujiMai: { family: '"Yuji Mai", serif', weight: "400" },
+        shipporiMincho: { family: '"Shippori Mincho", serif', weight: "800" },
+        kaiseiTokumin: { family: '"Kaisei Tokumin", serif', weight: "800" },
+      };
+
+      const PAPER_MAP = {
+        kinariWashi: { transparent: false, baseColor: "#F4EFE6", inkColor: "#161616", subtextColor: "rgba(35, 32, 28, 0.65)" },
+        pureWashi: { transparent: false, baseColor: "#FAF8F5", inkColor: "#141414", subtextColor: "rgba(30, 30, 30, 0.60)" },
+        sumiSlate: { transparent: false, baseColor: "#1E1D1B", inkColor: "#F3EFE6", subtextColor: "rgba(243, 239, 230, 0.70)" },
+        transparentPng: { transparent: true, baseColor: "#F4EFE6", inkColor: "#141414", subtextColor: "#222222" },
+      };
+
+      const SEAL_MAP = {
+        none: { mode: "none", chars: "", shape: "square" },
+        singleLight: { mode: "shu", chars: "雅", shape: "square" },
+        doubleVertical: { mode: "shu", chars: "雅印", shape: "square" },
+        hakubunSingle: { mode: "haku", chars: "心", shape: "square" },
+        roundSeal: { mode: "shu", chars: "光", shape: "round" },
+      };
+
+      const INSPIRATIONS = [
+        { kanji: "玲光", title: "Clear Light", meaning: "An artistic Kanji interpretation inspired by clarity and quiet radiance.", motto: '"Steady light cuts through ordinary days."' },
+        { kanji: "蒼風", title: "Calm Wind", meaning: "An artistic Kanji interpretation inspired by open skies and steady movement.", motto: '"Move gently, stay grounded."' },
+        { kanji: "陽輝", title: "Warm Radiance", meaning: "An artistic Kanji interpretation inspired by morning warmth and inner strength.", motto: '"Small warmth changes the room."' },
+        { kanji: "静流", title: "Quiet Current", meaning: "An artistic Kanji interpretation inspired by deep water flowing without rush.", motto: '"Stillness holds its own momentum."' },
+      ];
+
+      let currentKanji = "玲光";
+      let currentEnglishTitle = "Clear Light";
+
+      function hashStr(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function seededRand(seedStr) {
+        let h = hashStr(seedStr);
+        return function () {
+          h += 0x6d2b79f5;
+          let t = Math.imul(h ^ (h >>> 15), 1 | h);
+          t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function drawPaper(ctx, w, h, paper, rand) {
+        ctx.clearRect(0, 0, w, h);
+        if (paper.transparent) return;
+        ctx.fillStyle = paper.baseColor;
+        ctx.fillRect(0, 0, w, h);
+
+        const isDark = paper.baseColor === "#1E1D1B";
+        const grad = ctx.createRadialGradient(
+          w * 0.5, h * 0.5, Math.min(w, h) * 0.15,
+          w * 0.5, h * 0.5, Math.max(w, h) * 0.72
+        );
+        grad.addColorStop(0, isDark ? "rgba(255,255,255,0.04)" : "rgba(255,252,245,0.18)");
+        grad.addColorStop(1, isDark ? "rgba(0,0,0,0.35)" : "rgba(90,75,55,0.14)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        const count = Math.floor((w * h) / 600);
+        ctx.lineWidth = 1;
+        for (let i = 0; i < count; i++) {
+          const x = rand() * w;
+          const y = rand() * h;
+          const len = 4 + rand() * 14;
+          const angle = rand() * Math.PI * 2;
+          const light = rand() > 0.5;
+          ctx.strokeStyle = isDark
+            ? (light ? `rgba(255,255,255,${0.04 + rand() * 0.06})` : `rgba(0,0,0,${0.15 + rand() * 0.15})`)
+            : (light ? `rgba(255,252,245,${0.12 + rand() * 0.18})` : `rgba(110,92,68,${0.06 + rand() * 0.10})`);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+          ctx.stroke();
+        }
+      }
+
+      function drawSeal(ctx, w, h, sealKey, paper, pos, rand) {
+        const seal = SEAL_MAP[sealKey];
+        if (!seal || seal.mode === "none") return;
+
+        const minSide = Math.min(w, h);
+        const vermilion = "#C83228";
+        const isPair = seal.chars.length === 2;
+        const boxW = Math.max(36, Math.floor(minSide * 0.056));
+        const boxH = isPair ? Math.floor(boxW * 1.85) : boxW;
+        const offsetX = pos === "bottomLeft" ? -minSide * 0.24 : minSide * 0.24;
+        const cx = w * 0.5 + offsetX;
+        const cy = h * 0.48 + minSide * 0.20;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((rand() - 0.5) * 0.08);
+
+        const pathFn = () => {
+          ctx.beginPath();
+          if (seal.shape === "round") ctx.arc(0, 0, boxW * 0.52, 0, Math.PI * 2);
+          else ctx.rect(-boxW / 2, -boxH / 2, boxW, boxH);
+        };
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const charSize = Math.floor(boxW * 0.56);
+
+        if (seal.mode === "haku") {
+          pathFn();
+          ctx.fillStyle = vermilion;
+          ctx.fill();
+          ctx.fillStyle = paper.baseColor;
+          ctx.font = `800 ${charSize}px "Shippori Mincho", serif`;
+          if (isPair) {
+            ctx.fillText(seal.chars[0], 0, -boxH * 0.22);
+            ctx.fillText(seal.chars[1], 0, boxH * 0.22);
+          } else {
+            ctx.fillText(seal.chars[0], 0, 1);
+          }
+        } else {
+          pathFn();
+          ctx.strokeStyle = vermilion;
+          ctx.lineWidth = Math.max(2.5, boxW * 0.08);
+          ctx.stroke();
+          ctx.fillStyle = vermilion;
+          ctx.font = `800 ${charSize}px "Shippori Mincho", serif`;
+          if (isPair) {
+            ctx.fillText(seal.chars[0], 0, -boxH * 0.22);
+            ctx.fillText(seal.chars[1], 0, boxH * 0.22);
+          } else {
+            ctx.fillText(seal.chars[0], 0, 1);
+          }
+        }
+
+        ctx.fillStyle = paper.baseColor;
+        for (let i = 0; i < 7; i++) {
+          ctx.fillRect((rand() - 0.5) * boxW * 0.9, (rand() - 0.5) * boxH * 0.9, 2, 2);
+        }
+        ctx.restore();
+      }
+
+      function renderCanvas() {
+        const canvas = document.getElementById("shodo-canvas");
+        if (!canvas || !canvas.getContext) return;
+        const ratio = isPaidUnlocked ? document.getElementById("aspect-ratio").value : "square";
+        canvas.width = 1080;
+        canvas.height = ratio === "wallpaper" ? 1920 : 1080;
+
+        const fontKey = isPaidUnlocked ? document.getElementById("font-style").value : "yujiSyuku";
+        const paperKey = isPaidUnlocked ? document.getElementById("paper-style").value : "kinariWashi";
+        const sealKey = isPaidUnlocked ? document.getElementById("seal-style").value : "singleLight";
+        const sealPos = isPaidUnlocked ? document.getElementById("seal-pos").value : "bottomRight";
+
+        const font = FONT_MAP[fontKey] || FONT_MAP.yujiSyuku;
+        const paper = PAPER_MAP[paperKey] || PAPER_MAP.kinariWashi;
+        const rand = seededRand(`${currentKanji}|${fontKey}|${paperKey}|${sealKey}|${sealPos}|${ratio}`);
+
+        const ctx = canvas.getContext("2d");
+        drawPaper(ctx, canvas.width, canvas.height, paper, rand);
+
+        const chars = Array.from(currentKanji);
+        if (chars.length > 0) {
+          ctx.save();
+          ctx.fillStyle = paper.inkColor;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const minSide = Math.min(canvas.width, canvas.height);
+
+          if (chars.length === 2 && canvas.height >= canvas.width * 0.9) {
+            const fontSize = Math.floor(minSide * 0.34);
+            const gap = Math.floor(fontSize * 1.05);
+            ctx.font = `${font.weight} ${fontSize}px ${font.family}`;
+            ctx.fillText(chars[0], canvas.width * 0.5, canvas.height * 0.48 - gap * 0.5);
+            ctx.fillText(chars[1], canvas.width * 0.5, canvas.height * 0.48 + gap * 0.5);
+          } else {
+            const scale = chars.length <= 2 ? 0.32 : Math.max(0.16, 0.36 / chars.length);
+            const fontSize = Math.floor(minSide * scale);
+            ctx.font = `${font.weight} ${fontSize}px ${font.family}`;
+            ctx.fillText(chars.join(""), canvas.width * 0.5, canvas.height * 0.48);
+          }
+
+          if (currentEnglishTitle && !paper.transparent) {
+            const subSize = Math.max(18, Math.floor(minSide * 0.025));
+            ctx.font = `600 ${subSize}px Inter, sans-serif`;
+            ctx.fillStyle = paper.subtextColor;
+            ctx.fillText(currentEnglishTitle.toUpperCase(), canvas.width * 0.5, canvas.height * 0.84);
+          }
+          ctx.restore();
+        }
+
+        drawSeal(ctx, canvas.width, canvas.height, sealKey, paper, sealPos, rand);
+        document.getElementById("display-kanji").textContent = `${currentKanji} — ${currentEnglishTitle}`;
+      }
+
+      document.getElementById("name-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById("name").value.trim();
+        const vibeVal = document.getElementById("vibe").value.trim();
+        const seed = `${nameVal.toLowerCase()}|${vibeVal.toLowerCase()}`;
+        const picked = (nameVal.toLowerCase() === "alex" || nameVal.toLowerCase() === "alex morgan")
+          ? INSPIRATIONS[0]
+          : INSPIRATIONS[hashStr(seed) % INSPIRATIONS.length];
+
+        currentKanji = picked.kanji;
+        currentEnglishTitle = picked.title;
+        document.getElementById("display-meaning").textContent = picked.meaning;
+        document.getElementById("display-motto").textContent = picked.motto;
+        renderCanvas();
+      });
+
+      paidSelectIds.forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", renderCanvas);
+        el.addEventListener("change", renderCanvas);
+      });
+
+      dlBtn.addEventListener("click", () => {
+        if (!isPaidUnlocked) return;
+        const canvas = document.getElementById("shodo-canvas");
+        const link = document.createElement("a");
+        link.download = "babel-sense-shodo.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+
+      syncPaidUi();
+      renderCanvas();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(renderCanvas).catch(() => {});
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  </script>
+</body>
+</html>
