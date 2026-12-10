@@ -287,7 +287,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 16px;
+      padding: 11px 18px;
       border-radius: 8px;
       border: none;
       background: var(--bs-accent);
@@ -306,6 +306,7 @@
       text-decoration: underline;
       cursor: pointer;
       padding: 2px 4px;
+      display: none;
     }
     .bs-dl-btn {
       margin-top: 14px;
@@ -571,7 +572,11 @@
 
   <script>
     try {
+      // Stripe Payment Link の URL をここに入れる
+      // Stripe Dashboard 側の「After payment redirect」には
+      // https://yg-1ab-dev.github.io/babel-sense-shodo/?paid_ok=1 を設定する
       const STRIPE_PAYMENT_LINK = "";
+      const STORAGE_KEY = "bs_shodo_keepsake_unlocked_v1";
 
       const yearEl = document.getElementById("year");
       if (yearEl) yearEl.textContent = String(new Date().getFullYear());
@@ -593,13 +598,32 @@
       const unlockBar = document.getElementById("unlock-bar");
       const dlBtn = document.getElementById("download-png-btn");
       const stripeLink = document.getElementById("stripe-checkout-link");
+      const previewUnlockBtn = document.getElementById("preview-unlock-btn");
       const canvas = document.getElementById("shodo-canvas");
       const canvasWrap = document.getElementById("canvas-wrap");
 
       const params = new URLSearchParams(window.location.search);
-      let isPaidUnlocked = params.get("unlocked") === "1" || window.localStorage.getItem("bs_shodo_paid") === "1";
-      let showGuide = true;
+      const isDevMode = params.get("dev") === "1";
+      const returnedFromStripe = params.get("paid_ok") === "1" || params.get("unlocked") === "1";
 
+      if (returnedFromStripe) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, "1");
+        } catch (_) {}
+        const cleanUrl = window.location.origin + window.location.pathname + window.location.hash;
+        if (window.history && typeof window.history.replaceState === "function") {
+          window.history.replaceState({}, document.title, cleanUrl);
+        }
+      }
+
+      let isPaidUnlocked = false;
+      try {
+        isPaidUnlocked = window.localStorage.getItem(STORAGE_KEY) === "1";
+      } catch (_) {
+        isPaidUnlocked = returnedFromStripe;
+      }
+
+      let showGuide = true;
       let strokes = [];
       let currentStroke = null;
       let isDrawing = false;
@@ -623,6 +647,7 @@
           paidBadge.textContent = "$3.99 Keepsake Pack";
           paidBadge.classList.remove("unlocked");
           unlockBar.style.display = "flex";
+          previewUnlockBtn.style.display = isDevMode ? "inline-block" : "none";
           dlBtn.disabled = true;
           dlBtn.textContent = "Save Keepsake Artwork ($3.99 Pack)";
         }
@@ -636,16 +661,15 @@
       stripeLink.addEventListener("click", (e) => {
         if (!STRIPE_PAYMENT_LINK) {
           e.preventDefault();
-          alert("STRIPE_PAYMENT_LINK に Stripe Checkout URL を設定すると決済ページへ遷移します。今はテスト用にアンロック状態を有効化できます（右の Preview unlocked state も利用可）。");
-          isPaidUnlocked = true;
-          window.localStorage.setItem("bs_shodo_paid", "1");
-          syncPaidUi();
+          alert("STRIPE_PAYMENT_LINK に Stripe Payment Link のURLを設定すると課金入力画面へ遷移します。テスト確認したい場合はURL末尾に ?dev=1 を付けてください。");
         }
       });
 
-      document.getElementById("preview-unlock-btn").addEventListener("click", () => {
+      previewUnlockBtn.addEventListener("click", () => {
         isPaidUnlocked = true;
-        window.localStorage.setItem("bs_shodo_paid", "1");
+        try {
+          window.localStorage.setItem(STORAGE_KEY, "1");
+        } catch (_) {}
         syncPaidUi();
       });
 
