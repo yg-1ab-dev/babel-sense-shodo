@@ -326,6 +326,87 @@
       cursor: not-allowed;
       opacity: 0.75;
     }
+    .bs-share-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #FAF9F6;
+      border: 1px solid var(--bs-border);
+      text-align: left;
+    }
+    .bs-share-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .bs-share-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--bs-ink);
+      margin: 0;
+    }
+    .bs-share-status {
+      font-size: 0.76rem;
+      color: var(--bs-accent);
+      font-weight: 600;
+      min-height: 1.1em;
+    }
+    .bs-share-icons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .bs-social-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(28, 27, 25, 0.16);
+      background: #FFFFFF;
+      color: var(--bs-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .bs-social-icon-btn:hover {
+      transform: translateY(-1px);
+      background: #F2F0EB;
+      border-color: var(--bs-accent);
+    }
+    .bs-social-icon-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+    }
+    .bs-copy-share-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(66, 92, 77, 0.28);
+      background: rgba(66, 92, 77, 0.08);
+      color: var(--bs-accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bs-copy-share-btn:hover {
+      background: rgba(66, 92, 77, 0.15);
+    }
+    .bs-share-preview {
+      margin: 10px 0 0;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #FFFFFF;
+      border: 1px dashed rgba(28, 27, 25, 0.14);
+      font-size: 0.75rem;
+      color: var(--bs-muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
     @media (max-width: 560px) {
       .bs-card { padding: 20px; }
       .bs-options-grid { grid-template-columns: 1fr; }
@@ -544,6 +625,39 @@
         <p class="bs-guide-note" style="text-align:center;">
           Remember to set <strong>Guide: OFF</strong> before saving if you want a clean canvas without guide characters.
         </p>
+
+        <div class="bs-share-box">
+          <div class="bs-share-top">
+            <p class="bs-share-label">Share your Kanji name on social</p>
+            <span class="bs-share-status" id="share-status" aria-live="polite"></span>
+          </div>
+
+          <div class="bs-share-icons" role="group" aria-label="Share on social media">
+            <button class="bs-social-icon-btn" id="share-x-btn" type="button" title="Share on X" aria-label="Share on X">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </button>
+
+            <button class="bs-social-icon-btn" id="share-instagram-btn" type="button" title="Copy caption &amp; open Instagram" aria-label="Copy caption and open Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+            </button>
+
+            <button class="bs-social-icon-btn" id="share-tiktok-btn" type="button" title="Copy caption &amp; open TikTok" aria-label="Copy caption and open TikTok">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+            </button>
+
+            <button class="bs-social-icon-btn" id="share-facebook-btn" type="button" title="Share on Facebook" aria-label="Share on Facebook">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+            </button>
+
+            <button class="bs-social-icon-btn" id="share-reddit-btn" type="button" title="Share on Reddit" aria-label="Share on Reddit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 2.76 1.12 5.26 2.93 7.07L3.5 22l3.18-.84A9.96 9.96 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm5.8 11.4c.12.36.18.74.18 1.14 0 2.9-3.13 5.26-7 5.26s-7-2.36-7-5.26c0-.4.06-.78.18-1.14a1.65 1.65 0 0 1-.68-1.34 1.66 1.66 0 0 1 2.83-1.17 8.43 8.43 0 0 1 4.65-1.48l.88-4.14a.45.45 0 0 1 .54-.34l2.93.62a1.2 1.2 0 1 1-.22.97l-2.5-.53-.77 3.63a8.42 8.42 0 0 1 4.58 1.47 1.66 1.66 0 0 1 2.83 1.17c0 .54-.26 1.02-.67 1.34zM9.25 13.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm5.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm-5.32 4.1a.45.45 0 0 1 .63-.07 3.74 3.74 0 0 0 1.94.54c.73 0 1.41-.19 1.94-.54a.45.45 0 1 1 .5.75 4.6 4.6 0 0 1-2.44.69 4.6 4.6 0 0 1-2.44-.69.45.45 0 0 1-.13-.68z"/></svg>
+            </button>
+
+            <button class="bs-copy-share-btn" id="copy-share-btn" type="button">Copy Caption + Link</button>
+          </div>
+
+          <p class="bs-share-preview" id="share-preview-text"></p>
+        </div>
       </div>
     </section>
 
@@ -577,6 +691,8 @@
   <script>
     try {
       const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/test_5kQ5kwgaifcDbgwcOEfUQ00";
+      const SITE_SHARE_URL = "https://yg-1ab-dev.github.io/babel-sense-shodo/";
+      const BRAND_NAME = "BABEL SENSE";
       const STORAGE_KEY = "bs_shodo_keepsake_unlocked_v1";
       const DRAFT_KEY = "bs_shodo_draft_v1";
 
@@ -608,6 +724,8 @@
       const kanjiInput = document.getElementById("kanji-input");
       const meaningEl = document.getElementById("display-meaning");
       const mottoEl = document.getElementById("display-motto");
+      const shareStatusEl = document.getElementById("share-status");
+      const sharePreviewEl = document.getElementById("share-preview-text");
 
       function resolveUnlockState() {
         const searchParams = new URLSearchParams(window.location.search);
@@ -674,6 +792,94 @@
       let currentEnglishTitle = "Radiant Leaf";
       let currentMeaning = "A soft, natural Japanese name evoking sunlight resting on fresh leaves.";
       let currentMotto = '"Gentle light gives leaves their quiet luster."';
+
+      function buildShareText() {
+        const cleanKanji = (currentKanji || "光葉").trim();
+        const cleanTitle = (currentEnglishTitle || "Radiant Leaf").trim();
+        return `My Japanese Kanji name is ${cleanKanji} (${cleanTitle}) — created on ${BRAND_NAME}: ${SITE_SHARE_URL} #BabelSense #Kanji`;
+      }
+
+      function updateSharePreview() {
+        if (sharePreviewEl) {
+          sharePreviewEl.textContent = buildShareText();
+        }
+      }
+
+      function setShareStatus(msg) {
+        if (shareStatusEl) {
+          shareStatusEl.textContent = msg;
+        }
+      }
+
+      async function copyShareText() {
+        const text = buildShareText();
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      document.getElementById("copy-share-btn").addEventListener("click", async () => {
+        const copied = await copyShareText();
+        setShareStatus(copied ? "Copied with BABEL SENSE & link!" : "Copy from preview text below.");
+      });
+
+      document.getElementById("share-x-btn").addEventListener("click", () => {
+        const text = encodeURIComponent(buildShareText());
+        window.open(`https://twitter.com/intent/tweet?text=${text}`, "_blank", "noopener,noreferrer");
+        setShareStatus("Opened X post composer.");
+      });
+
+      document.getElementById("share-facebook-btn").addEventListener("click", () => {
+        const encodedUrl = encodeURIComponent(SITE_SHARE_URL);
+        const quote = encodeURIComponent(buildShareText());
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${quote}`, "_blank", "noopener,noreferrer");
+        setShareStatus("Opened Facebook share.");
+      });
+
+      document.getElementById("share-reddit-btn").addEventListener("click", () => {
+        const title = encodeURIComponent(`My Japanese Kanji name: ${currentKanji} (${currentEnglishTitle}) — ${BRAND_NAME}`);
+        const url = encodeURIComponent(SITE_SHARE_URL);
+        window.open(`https://www.reddit.com/submit?title=${title}&url=${url}`, "_blank", "noopener,noreferrer");
+        setShareStatus("Opened Reddit post.");
+      });
+
+      document.getElementById("share-instagram-btn").addEventListener("click", async () => {
+        const copied = await copyShareText();
+        window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+        setShareStatus(
+          copied
+            ? "Caption & BABEL SENSE link copied! Save PNG & paste on Instagram."
+            : "Opened Instagram — paste BABEL SENSE link in your caption."
+        );
+      });
+
+      document.getElementById("share-tiktok-btn").addEventListener("click", async () => {
+        const copied = await copyShareText();
+        window.open("https://www.tiktok.com/", "_blank", "noopener,noreferrer");
+        setShareStatus(
+          copied
+            ? "Caption & BABEL SENSE link copied! Save PNG & paste on TikTok."
+            : "Opened TikTok — paste BABEL SENSE link in your caption."
+        );
+      });
 
       function saveDraftState() {
         try {
@@ -1219,6 +1425,7 @@
         drawPreviewWatermark(ctx, canvas.width, canvas.height);
 
         document.getElementById("display-kanji").textContent = `${currentKanji} — ${currentEnglishTitle}`;
+        updateSharePreview();
       }
 
       function getNormPoint(e) {
@@ -1323,6 +1530,7 @@
         currentMotto = item.motto;
         meaningEl.textContent = currentMeaning;
         mottoEl.textContent = currentMotto;
+        setShareStatus("");
         saveDraftState();
         renderCanvas();
       });
@@ -1343,6 +1551,7 @@
 
       loadDraftState();
       syncPaidUi();
+      updateSharePreview();
     } catch (err) {
       console.error(err);
     }
